@@ -4,7 +4,13 @@ import { Pressable, ScrollView, StyleSheet, Text, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Badge, CapabilityCard, Card, EmptyState, SectionHeader } from "../../components";
-import { CAPABILITIES, CAPABILITY_META, CAPABILITY_STATUS, MallMateTheme } from "../../constants";
+import {
+  CAPABILITIES,
+  CAPABILITY_META,
+  CAPABILITY_STATUS,
+  isCapabilityVisible,
+  MallMateTheme,
+} from "../../constants";
 import { t } from "../../i18n";
 import { getHomeSections } from "../../mock";
 import { useMallManagement } from "../../utils";
@@ -198,10 +204,9 @@ const TopSellingSection = ({ topSelling, onSelect }) => {
 const HomeScreen = ({ navigation }) => {
   const { selectedMall } = useMallManagement();
   const capabilityMap = selectedMall.capabilities || {};
-  const visibleCapabilities = Object.values(CAPABILITIES).filter((key) => {
-    const status = capabilityMap[key];
-    return status === CAPABILITY_STATUS.ENABLED || status === CAPABILITY_STATUS.DEGRADED;
-  });
+  const visibleCapabilities = Object.values(CAPABILITIES).filter((key) =>
+    isCapabilityVisible(capabilityMap, key),
+  );
   const { categories, featured, discounts, events, topSelling } = getHomeSections(
     selectedMall.slug,
     capabilityMap,

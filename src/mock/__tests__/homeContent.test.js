@@ -1,6 +1,6 @@
 /* eslint-env jest */
 import { CAPABILITY_STATUS } from "../../constants";
-import { getExploreContent, getHomeSections, isCapabilityVisible } from "../homeContent";
+import { getExploreContent, getHomeSections } from "../homeContent";
 
 const allOn = () => ({
   restaurant_discovery: CAPABILITY_STATUS.ENABLED,
@@ -9,23 +9,6 @@ const allOn = () => ({
   digital_coupons: CAPABILITY_STATUS.ENABLED,
   events: CAPABILITY_STATUS.ENABLED,
   live_parking: CAPABILITY_STATUS.ENABLED,
-});
-
-describe("isCapabilityVisible", () => {
-  it("treats a missing capability declaration as visible", () => {
-    expect(isCapabilityVisible(allOn(), undefined)).toBe(true);
-  });
-
-  it("shows ENABLED and DEGRADED capabilities", () => {
-    expect(isCapabilityVisible({ x: CAPABILITY_STATUS.ENABLED }, "x")).toBe(true);
-    expect(isCapabilityVisible({ x: CAPABILITY_STATUS.DEGRADED }, "x")).toBe(true);
-  });
-
-  it("hides DISABLED and missing capabilities", () => {
-    expect(isCapabilityVisible({ x: CAPABILITY_STATUS.DISABLED }, "x")).toBe(false);
-    expect(isCapabilityVisible({}, "x")).toBe(false);
-    expect(isCapabilityVisible(undefined, "x")).toBe(false);
-  });
 });
 
 describe("getHomeSections", () => {

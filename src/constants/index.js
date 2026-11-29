@@ -1,5 +1,5 @@
 import ApiContants from "./ApiContants";
-import { CAPABILITY_STATUS, CAPABILITIES } from "./Capabilities";
+import { CAPABILITY_STATUS, CAPABILITIES, isCapabilityVisible } from "./Capabilities";
 import CAPABILITY_META from "./CapabilityMeta";
 import Colors from "./Colors";
 import CountryCode from "./CountryCode";
@@ -14,5 +14,6 @@ export {
   MallMateTheme,
   CAPABILITY_STATUS,
   CAPABILITIES,
+  isCapabilityVisible,
   CAPABILITY_META,
 };

@@ -1,4 +1,4 @@
-import { CAPABILITY_STATUS } from "../constants";
+import { CAPABILITY_STATUS, isCapabilityVisible } from "../constants";
 
 /**
  * Mock loyalty dashboard data (PRD 5.11, SCREEN_INVENTORY 57–58). Display
@@ -70,11 +70,6 @@ const MOCK_REWARDS = {
   },
 };
 
-const isCapabilityOn = (capabilityMap, capability) => {
-  const status = capabilityMap?.[capability];
-  return status === CAPABILITY_STATUS.ENABLED || status === CAPABILITY_STATUS.DEGRADED;
-};
-
 /**
  * Resolve the rewards dashboard for a mall. Capability-gated on loyalty:
  * DISABLED returns unavailable so the tab shows a clear disabled state
@@ -82,7 +77,7 @@ const isCapabilityOn = (capabilityMap, capability) => {
  * numbers; these are mock preview values only).
  */
 export const getRewardsOverview = (mallSlug, capabilityMap) => {
-  if (!isCapabilityOn(capabilityMap, "loyalty")) {
+  if (!isCapabilityVisible(capabilityMap, "loyalty")) {
     return { available: false, degraded: false, rewards: null };
   }
   const rewards = MOCK_REWARDS[mallSlug] ?? null;

@@ -27,4 +27,19 @@ export const CAPABILITIES = {
   DIGITAL_COUPONS: "digital_coupons",
 };
 
-export default { CAPABILITY_STATUS, CAPABILITIES };
+/**
+ * The one "capability is visible" rule: a feature shows when its status is
+ * ENABLED or DEGRADED (degraded stays visible with a status chip; DISABLED
+ * is hidden). A falsy capability key means "no capability required" — always
+ * visible. Every mock resolver and screen gate uses this helper; do not
+ * re-roll the check inline.
+ */
+export const isCapabilityVisible = (capabilityMap, capability) => {
+  if (!capability) {
+    return true;
+  }
+  const status = capabilityMap?.[capability];
+  return status === CAPABILITY_STATUS.ENABLED || status === CAPABILITY_STATUS.DEGRADED;
+};
+
+export default { CAPABILITY_STATUS, CAPABILITIES, isCapabilityVisible };

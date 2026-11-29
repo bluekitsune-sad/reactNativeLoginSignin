@@ -1790,7 +1790,7 @@ Rules for the factory:
 
 ### Quality debt (found in the 2026-11-27 analysis)
 
-- [ ] **The "capability is visible" rule is hand-rolled in 9 places**:
+- [x] **The "capability is visible" rule is hand-rolled in 9 places**:
       `status === CAPABILITY_STATUS.ENABLED || status ===
       CAPABILITY_STATUS.DEGRADED` exists as a byte-identical private
       `isCapabilityOn` helper in six mock modules (`events.js:104`,
@@ -1811,7 +1811,27 @@ Rules for the factory:
       for a missing capability while `isCapabilityVisible` returns `true` —
       every current call site passes a literal key, so unify without
       changing any caller's result. Verify: lint/typecheck/tests (each
-      mock suite covers gating per module).
+      mock suite covers gating per module). (Done: the canonical helper
+      now lives in `src/constants/Capabilities.js` (cycle-free — constants
+      import no mock code) and is exported via the constants barrel. All
+      nine sites use it: the six private `isCapabilityOn` copies deleted
+      (`events`/`orders`/`navigation` drop their now-unused
+      `CAPABILITY_STATUS` import; `rewards`/`floors`/`foodCourt` keep it
+      for their `degraded` flags), `homeContent.js`'s definition removed
+      (it imports the helper for its internal gates), `merchants.js` and
+      the two screens (`MapScreen` capability gate, `HomeScreen` visible-
+      capability filter) import from `../../constants`. The mock barrel
+      still exports `isCapabilityVisible` (re-sourced from constants) so
+      `MerchantListScreen`'s `from "../../mock"` import is unchanged. The
+      falsy-key guard is kept as the single semantics — the six former
+      private copies only ever passed literal keys, so no caller's result
+      changes (their mock suites still pin gating per module). The helper's
+      semantics tests moved with it to
+      `src/constants/__tests__/capabilities.test.js`. Verified: `npm run
+      lint` (0/0), `npm run typecheck` (clean), `npm test -- --ci` —
+      299/299 across 38 suites; mutation check (drop DEGRADED from the
+      helper) fails the helper suite + the floors DEGRADED gate as
+      expected.)
 - [ ] **33 of 36 screens have no direct test suite**: only
       `SigninScreen`, `ProfileScreen` and `SearchScreen` have files under
       `src/screens/__tests__/` (grep-verified across all 37 suites) — the

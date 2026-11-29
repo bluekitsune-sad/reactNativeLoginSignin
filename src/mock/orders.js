@@ -1,4 +1,4 @@
-import { CAPABILITY_STATUS } from "../constants";
+import { isCapabilityVisible } from "../constants";
 import { formatPrice } from "./menus";
 
 /**
@@ -199,14 +199,9 @@ const MOCK_ORDERS = {
   harbourwalk: [],
 };
 
-const isCapabilityOn = (capabilityMap, capability) => {
-  const status = capabilityMap?.[capability];
-  return status === CAPABILITY_STATUS.ENABLED || status === CAPABILITY_STATUS.DEGRADED;
-};
-
 /** Resolve the mock order list for a mall (SCREEN_INVENTORY 41). */
 export const getOrderList = (mallSlug, capabilityMap) => {
-  if (!isCapabilityOn(capabilityMap, "online_ordering")) {
+  if (!isCapabilityVisible(capabilityMap, "online_ordering")) {
     return {
       status: false,
       message: "Order history isn't available for this mall yet.",
@@ -219,7 +214,7 @@ export const getOrderList = (mallSlug, capabilityMap) => {
 
 /** Resolve one mock order with its display-ready timeline (40). */
 export const getOrderById = (mallSlug, capabilityMap, orderId) => {
-  if (!isCapabilityOn(capabilityMap, "online_ordering")) {
+  if (!isCapabilityVisible(capabilityMap, "online_ordering")) {
     return {
       status: false,
       message: "Order history isn't available for this mall yet.",

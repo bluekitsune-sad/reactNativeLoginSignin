@@ -1,4 +1,4 @@
-import { CAPABILITY_STATUS } from "../constants";
+import { isCapabilityVisible } from "../constants";
 import { FLOORS } from "./floors";
 
 /**
@@ -7,11 +7,6 @@ import { FLOORS } from "./floors";
  * are hand-built step lists — no pathfinding, no live positioning, no QR
  * checkpoints. Capability-gated on indoor_navigation.
  */
-
-const isCapabilityOn = (capabilityMap, capability) => {
-  const status = capabilityMap?.[capability];
-  return status === CAPABILITY_STATUS.ENABLED || status === CAPABILITY_STATUS.DEGRADED;
-};
 
 /** Flatten a mall's published-floor POIs into searchable destinations. */
 const getDestinations = (mallSlug) => {
@@ -55,7 +50,7 @@ const START_POINT_IDS = {
  * search). Empty query resolves to an empty ok result.
  */
 export const searchDestinations = (mallSlug, capabilityMap, rawQuery) => {
-  if (!isCapabilityOn(capabilityMap, "indoor_navigation")) {
+  if (!isCapabilityVisible(capabilityMap, "indoor_navigation")) {
     return {
       status: false,
       message: "Indoor navigation isn't available at this mall.",
@@ -80,7 +75,7 @@ export const searchDestinations = (mallSlug, capabilityMap, rawQuery) => {
 
 /** Resolve one destination by id (SCREEN_INVENTORY 46). */
 export const getDestinationById = (mallSlug, capabilityMap, destinationId) => {
-  if (!isCapabilityOn(capabilityMap, "indoor_navigation")) {
+  if (!isCapabilityVisible(capabilityMap, "indoor_navigation")) {
     return {
       status: false,
       message: "Indoor navigation isn't available at this mall.",
@@ -100,7 +95,7 @@ export const getDestinationById = (mallSlug, capabilityMap, destinationId) => {
 
 /** Curated manual start points for a mall (SCREEN_INVENTORY 49). */
 export const getStartPoints = (mallSlug, capabilityMap) => {
-  if (!isCapabilityOn(capabilityMap, "indoor_navigation")) {
+  if (!isCapabilityVisible(capabilityMap, "indoor_navigation")) {
     return {
       status: false,
       message: "Indoor navigation isn't available at this mall.",
@@ -118,7 +113,7 @@ export const getStartPoints = (mallSlug, capabilityMap) => {
  * this is not pathfinding and never claims live positioning.
  */
 export const buildRoutePreview = (mallSlug, capabilityMap, startId, destinationId) => {
-  if (!isCapabilityOn(capabilityMap, "indoor_navigation")) {
+  if (!isCapabilityVisible(capabilityMap, "indoor_navigation")) {
     return {
       status: false,
       message: "Indoor navigation isn't available at this mall.",

@@ -1,4 +1,4 @@
-import { CAPABILITY_STATUS } from "../constants";
+import { CAPABILITY_STATUS, isCapabilityVisible } from "../constants";
 
 /**
  * Mock food-court overview data (SCREEN_INVENTORY 28, PRD 5.9 seating
@@ -47,11 +47,6 @@ const FOOD_COURTS = {
   },
 };
 
-const isCapabilityOn = (capabilityMap, capability) => {
-  const status = capabilityMap?.[capability];
-  return status === CAPABILITY_STATUS.ENABLED || status === CAPABILITY_STATUS.DEGRADED;
-};
-
 /**
  * Resolve the food-court overview for a mall. Capability-gated: DISABLED
  * food_court hides the venue entirely; DEGRADED is surfaced as "Limited".
@@ -59,8 +54,8 @@ const isCapabilityOn = (capabilityMap, capability) => {
  * capability so the UI never implies sessions work where they don't.
  */
 export const getFoodCourtOverview = (mallSlug, capabilityMap) => {
-  const foodCourtOn = isCapabilityOn(capabilityMap, "food_court");
-  const seatSessionsOn = isCapabilityOn(capabilityMap, "seat_sessions");
+  const foodCourtOn = isCapabilityVisible(capabilityMap, "food_court");
+  const seatSessionsOn = isCapabilityVisible(capabilityMap, "seat_sessions");
   if (!foodCourtOn) {
     return {
       available: false,

@@ -1,4 +1,4 @@
-import { CAPABILITY_STATUS } from "../constants";
+import { isCapabilityVisible } from "../constants";
 import { getEventList } from "./events";
 
 /**
@@ -332,14 +332,6 @@ const HOME_CONTENT = {
 };
 
 const getContentForMall = (mallSlug) => HOME_CONTENT[mallSlug] || null;
-
-export const isCapabilityVisible = (capabilityMap, capability) => {
-  if (!capability) {
-    return true;
-  }
-  const status = capabilityMap?.[capability];
-  return status === CAPABILITY_STATUS.ENABLED || status === CAPABILITY_STATUS.DEGRADED;
-};
 
 const isCampaignActive = (item, now = new Date()) => {
   const start = item.activeFrom ? Date.parse(item.activeFrom) : null;

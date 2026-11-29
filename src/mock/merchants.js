@@ -1,4 +1,4 @@
-import { isCapabilityVisible } from "./homeContent";
+import { isCapabilityVisible } from "../constants";
 import { getActiveOffersForMerchant } from "./offers";
 
 /**

@@ -1,4 +1,4 @@
-import { CAPABILITY_STATUS } from "../constants";
+import { CAPABILITY_STATUS, isCapabilityVisible } from "../constants";
 
 /**
  * Mock mall floors with static POI pins (SCREEN_INVENTORY 43–44, 50;
@@ -60,11 +60,6 @@ export const FLOORS = {
   ],
 };
 
-const isCapabilityOn = (capabilityMap, capability) => {
-  const status = capabilityMap?.[capability];
-  return status === CAPABILITY_STATUS.ENABLED || status === CAPABILITY_STATUS.DEGRADED;
-};
-
 /**
  * Resolve the floor-map preview for a mall. Capability-gated on
  * indoor_navigation (DISABLED hides the whole feature; DEGRADED is
@@ -72,7 +67,7 @@ const isCapabilityOn = (capabilityMap, capability) => {
  * the screen renders as the "map data unavailable" state.
  */
 export const getFloorPlan = (mallSlug, capabilityMap) => {
-  if (!isCapabilityOn(capabilityMap, "indoor_navigation")) {
+  if (!isCapabilityVisible(capabilityMap, "indoor_navigation")) {
     return { available: false, degraded: false, floors: [] };
   }
   const floors = FLOORS[mallSlug] ?? [];

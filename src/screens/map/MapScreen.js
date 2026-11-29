@@ -4,7 +4,7 @@ import { ScrollView, StyleSheet, Text } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
 import { Card, EmptyState, ListRow } from "../../components";
-import { CAPABILITY_STATUS, MallMateTheme } from "../../constants";
+import { isCapabilityVisible, MallMateTheme } from "../../constants";
 import { t } from "../../i18n";
 import { useMallManagement } from "../../utils";
 
@@ -16,8 +16,7 @@ import { useMallManagement } from "../../utils";
  */
 const MapScreen = ({ navigation }) => {
   const { selectedMall } = useMallManagement();
-  const status = (selectedMall.capabilities || {}).indoor_navigation;
-  const enabled = status === CAPABILITY_STATUS.ENABLED || status === CAPABILITY_STATUS.DEGRADED;
+  const enabled = isCapabilityVisible(selectedMall.capabilities, "indoor_navigation");
 
   if (!enabled) {
     return (

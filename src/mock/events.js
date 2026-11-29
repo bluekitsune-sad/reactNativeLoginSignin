@@ -1,4 +1,4 @@
-import { CAPABILITY_STATUS } from "../constants";
+import { isCapabilityVisible } from "../constants";
 
 /**
  * Mock event catalogue (PRD 5.14, SCREEN_INVENTORY 54–56). One source of
@@ -101,11 +101,6 @@ const EVENT_ICONS = {
 
 export const getEventIcon = (category) => EVENT_ICONS[category] ?? "calendar-outline";
 
-const isCapabilityOn = (capabilityMap, capability) => {
-  const status = capabilityMap?.[capability];
-  return status === CAPABILITY_STATUS.ENABLED || status === CAPABILITY_STATUS.DEGRADED;
-};
-
 /** Light summary used by Home cards and the events list. */
 const toEventSummary = (event) => ({
   id: event.id,
@@ -124,7 +119,7 @@ const toEventSummary = (event) => ({
  * events are filtered out (PRD 5.14).
  */
 export const getEventList = (mallSlug, capabilityMap, now = new Date()) => {
-  if (!isCapabilityOn(capabilityMap, "events")) {
+  if (!isCapabilityVisible(capabilityMap, "events")) {
     return [];
   }
   return Object.values(MOCK_EVENTS)

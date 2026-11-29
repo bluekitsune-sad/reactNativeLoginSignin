@@ -1,8 +1,9 @@
 import { getEventById, getEventIcon, getEventList } from "./events";
 import { getFloorPlan, getPoiIcon } from "./floors";
 import { getFoodCourtOverview, getZoneStatus } from "./foodCourt";
-import { getExploreContent, getHomeSections, isCapabilityVisible } from "./homeContent";
+import { getExploreContent, getHomeSections } from "./homeContent";
 import { MALLS } from "./malls";
+import { isCapabilityVisible } from "../constants";
 import { formatPrice, getMenuForMerchant, getMenuItemById } from "./menus";
 import {
   EMPTY_FILTERS,
