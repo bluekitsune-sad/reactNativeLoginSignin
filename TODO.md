@@ -1841,7 +1841,24 @@ Rules for the factory:
       `t()` key or navigation row in them ships unnoticed. Add per-area
       suites in the existing Signin/Profile style (render in the right
       providers, RNTL queries, mutation-check the assertions) — one area
-      per task, starting with the five tab screens.
+      per task, starting with the five tab screens. (Progress 2026-11-29:
+      the tab-screen area shipped — four new suites in
+      `src/screens/__tests__/` (`HomeScreen`, `ExploreScreen`,
+      `MapScreen`, `RewardsScreen`; Profile already had one), 11 tests:
+      default-mall renders with section/header/row assertions, navigation
+      wiring (mall selector, Search, directory routes, category
+      placeholders, OfferDetail/EventDetail, Explore), capability gates
+      (DISABLED caps hidden — Pay online/Parking/Reservations absent;
+      DEGRADED visible with "Limited" chips; Harbour Walk unavailable
+      states via pre-seeded `StorageService` mall slug + `waitFor`
+      hydration, which avoids act warnings from render-time selection),
+      and expired-campaign hiding (`queryByText(/Expired/)`). Each suite
+      mutation-checked: neutering the Home capability filter, the Map
+      gate, the Rewards availability gate and Explore's restaurants route
+      each fails its suite. 29 of 36 screens still lack a suite — next
+      areas: merchant/menu, orders, maps/route, food-court, auth/OTP,
+      settings. Verified: `npm run lint` (0/0), `npm run typecheck`
+      (clean), `npm test -- --ci` — 310/310 across 42 suites.)
 
 ### Blocked — do NOT implement until the owner decides
 
