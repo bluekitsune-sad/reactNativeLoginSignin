@@ -1859,6 +1859,21 @@ Rules for the factory:
       areas: merchant/menu, orders, maps/route, food-court, auth/OTP,
       settings. Verified: `npm run lint` (0/0), `npm run typecheck`
       (clean), `npm test -- --ci` — 310/310 across 42 suites.)
+      (Progress 2026-11-29: the merchant/menu area shipped — three new
+      suites in `src/screens/__tests__/` (`MerchantDetailScreen`,
+      `MenuScreen`, `MenuItemScreen`; 11 tests): merchant identity/status/
+      sections/contact render, back + map-placeholder + OfferDetail +
+      Menu navigation wiring, favorites toggle with accessible selected
+      state (flushed via `await act(async () => {})` after render so
+      `FavoritesProvider` hydration stays inside act), not-found states,
+      menu sections/item cards/tabular prices/sold-out chip, item-card →
+      MenuItem route, empty-menu state and item availability status.
+      Each suite mutation-checked: neutering the favorite `onPress`, the
+      MenuScreen item route and the MenuItemScreen availability label each
+      fail their suite. 26 of 36 screens still lack a suite — next areas:
+      orders, maps/route, food-court, auth/OTP, settings. Verified: `npm
+      run lint` (0/0), `npm run typecheck` (clean), `npm test -- --ci` —
+      321/321 across 45 suites.)
 
 ### Blocked — do NOT implement until the owner decides
 
