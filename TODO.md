@@ -1874,6 +1874,20 @@ Rules for the factory:
       orders, maps/route, food-court, auth/OTP, settings. Verified: `npm
       run lint` (0/0), `npm run typecheck` (clean), `npm test -- --ci` —
       321/321 across 45 suites.)
+      (Progress 2026-11-29: the orders area shipped — two new suites in
+      `src/screens/__tests__/` (`OrderHistoryScreen`, `OrderDetailScreen`;
+      7 tests): history list rows with per-state StatusChips + mock
+      disclosure, row → OrderDetail navigation + back, capability-gated
+      unavailable state at Harbour Walk (pre-seeded slug + `waitFor`
+      hydration), detail render of an in-flight order (status, timeline
+      states, pending next-step row, item lines, tabular totals), a
+      completed order with no next-step row, unknown-id unavailable state
+      and back wiring. Mutation-checked: neutering the mock capability
+      gate, the detail next-step row and the detail not-found gate each
+      fail their suite. 24 of 36 screens still lack a suite — next areas:
+      maps/route, food-court, auth/OTP, settings. Verified: `npm run
+      lint` (0/0), `npm run typecheck` (clean), `npm test -- --ci` —
+      328/328 across 47 suites.)
 
 ### Blocked — do NOT implement until the owner decides
 
