@@ -1963,6 +1963,26 @@ Rules for the factory:
       lack a suite — next areas: settings, events/favorites, mall,
       offer. Verified: `npm run lint` (0/0), `npm run typecheck`
       (clean), `npm test -- --ci` — 384/384 across 63 suites.)
+      (Progress 2026-11-30: the settings + mall-selector area shipped —
+      two new suites in `src/screens/__tests__/` (`SettingsScreen`,
+      `MallSelectorScreen`; 9 tests): settings rendering both section
+      headers with all five preference rows at their documented
+      defaults (order/loyalty/event on, merchant alerts/marketing off),
+      independent per-row `valueChange` toggles, the device-only
+      footnote and the back button; mall selector rendering both malls
+      with addresses and the derived hours summaries (LuckyOne's
+      uniform hours → "Daily 10:00–23:00", Harbour Walk's mixed days →
+      "See weekly hours"), the default-selected LuckyOne card,
+      storage-hydrated selection highlighting, card press → `selectMall`
+      + `goBack` with the persisted slug, and the back-without-select
+      path. Mutation-checked: flipping the `merchantAlerts` default,
+      rewiring the order-updates switch value, forcing the uniform-hours
+      branch off and dropping `goBack` from `onSelect` each fail
+      exactly the matching suite (sources reverted after). 6 of 36
+      screens still lack a suite — next areas: events/favorites, offer,
+      explore merchant list. Verified: `npm run lint` (0/0),
+      `npm run typecheck` (clean), `npm test -- --ci` — 393/393 across
+      65 suites.)
 
 ### Blocked — do NOT implement until the owner decides
 
