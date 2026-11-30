@@ -1888,6 +1888,28 @@ Rules for the factory:
       maps/route, food-court, auth/OTP, settings. Verified: `npm run
       lint` (0/0), `npm run typecheck` (clean), `npm test -- --ci` —
       328/328 across 47 suites.)
+      (Progress 2026-11-30: the maps/route area shipped — five new suites
+      in `src/screens/__tests__/` (`DestinationDetailScreen`,
+      `DestinationSearchScreen`, `StartPointSelectScreen`,
+      `FloorMapScreen`, `RoutePreviewScreen`; 19 tests): destination
+      detail render + Get directions/back wiring with unknown-id and
+      DISABLED-capability unavailable states; destination search idle
+      suggestions → suggestion-fill, typed query results →
+      DestinationDetail navigation, distinct empty-results state, the
+      `!error` recoverable error + Retry, and the DISABLED capability
+      failure; start-point list → RoutePreview wiring plus
+      missing-destination and capability unavailable states; floor
+      selector with the degraded "Limited" chip, plan + POI pin
+      tap/un-tap card, unpublished-floor "map data unavailable",
+      DISABLED unavailable state and back; cross-floor and same-floor
+      static route summary/steps/route note plus the unbuildable-route
+      and capability unavailable states. Mutation-checked: dropping the
+      mock escalator step, redirecting the search-result navigation and
+      removing the degraded StatusChip each fail exactly the matching
+      suite (sources reverted after). 19 of 36 screens still lack a
+      suite — next areas: food-court, auth/OTP, settings. Verified:
+      `npm run lint` (0/0), `npm run typecheck` (clean), `npm test --
+      --ci` — 347/347 across 52 suites.)
 
 ### Blocked — do NOT implement until the owner decides
 
