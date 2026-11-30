@@ -1983,6 +1983,31 @@ Rules for the factory:
       explore merchant list. Verified: `npm run lint` (0/0),
       `npm run typecheck` (clean), `npm test -- --ci` — 393/393 across
       65 suites.)
+      (Progress 2026-11-30: the events + favorites area shipped —
+      three new suites in `src/screens/__tests__/` (`EventsScreen`,
+      `EventDetailScreen`, `FavoritesScreen`; 15 tests): event list
+      rendering both active LuckyOne events with mall subtitle and the
+      expired event hidden, card taps → `navigate("EventDetail", {
+      eventId })`, the zero-events empty state (via a `getEventList`
+      passthrough mock) and the capability-unavailable state at Harbour
+      Walk (its `events` capability flipped DISABLED in the mock
+      factory since neither stock mall disables it); event detail
+      rendering banner/category/title/subtitle with when/location/
+      organised-by rows, the capacity row only when declared, About +
+      Registration sections, the register row →
+      `navigate("ProfilePlaceholder", …)` hand-off, and unknown-id /
+      expired-id unavailable states; favorites rendering the
+      mall-scoped empty how-to, a seeded favorite's caption + row with
+      `MerchantDetail` hand-off, the trailing heart removing the
+      favorite (UI + persisted ids) and multi-favorite counting with
+      other-mall ids filtered out. Mutation-checked: retargeting the
+      list's `eventId`, flipping the registration hand-off to `Main`
+      and dropping the `.filter(Boolean)` each fail exactly the
+      matching suite (sources reverted after). 3 of 36 screens still
+      lack a suite — next areas: offer detail, explore merchant list,
+      ProfilePlaceholder. Verified: `npm run lint` (0/0),
+      `npm run typecheck` (clean), `npm test -- --ci` — 408/408 across
+      68 suites.)
 
 ### Blocked — do NOT implement until the owner decides
 
