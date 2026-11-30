@@ -1910,6 +1910,31 @@ Rules for the factory:
       suite — next areas: food-court, auth/OTP, settings. Verified:
       `npm run lint` (0/0), `npm run typecheck` (clean), `npm test --
       --ci` — 347/347 across 52 suites.)
+      (Progress 2026-11-30: the food-court area shipped — six new
+      suites in `src/screens/__tests__/` (`FoodCourtScreen`,
+      `SeatScanScreen`, `SeatConfirmScreen`, `SeatSessionScreen`,
+      `SeatSessionEndScreen`, `SeatHelpScreen`; 15 tests): venue hero +
+      zone cards with derived Open/Busy/Full chips, seat counts and
+      accessible-seating badges, scan-to-sit → SeatScan wiring and the
+      DISABLED food_court unavailable state at Harbour Walk; the
+      camera-permission explainer + five demo scan targets routing
+      AVAILABLE → SeatConfirm (with the resolved seat) and
+      OCCUPIED/INVALID → SeatHelp; seat confirm rendering the resolved
+      seat with Available chip, "Yes, start session" →
+      `replace("SeatSession", …)` carrying the display-only mock
+      session, missing-seat escape hatch; the active-session card
+      (seat, Started/Preview until, disclosure) with End session →
+      `reason: "ended"` and Simulate expiry → `reason: "expired"`, plus
+      the no-active-session fallback; ended vs expired outcome copy
+      with seat meta and unknown-reason fallback; and SeatHelp's
+      occupied/invalid copy with scanned-seat meta, Scan again /
+      Back-to-food-court actions and unknown-outcome fallback.
+      Mutation-checked: pointing the scan card at Home, routing the
+      AVAILABLE scan to SeatHelp and flipping End session's reason each
+      fail exactly the matching suite (sources reverted after). 13 of
+      36 screens still lack a suite — next areas: auth/OTP, settings.
+      Verified: `npm run lint` (0/0), `npm run typecheck` (clean),
+      `npm test -- --ci` — 362/362 across 58 suites.)
 
 ### Blocked — do NOT implement until the owner decides
 
