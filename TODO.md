@@ -1935,6 +1935,34 @@ Rules for the factory:
       36 screens still lack a suite — next areas: auth/OTP, settings.
       Verified: `npm run lint` (0/0), `npm run typecheck` (clean),
       `npm test -- --ci` — 362/362 across 58 suites.)
+      (Progress 2026-11-30: the auth/OTP area shipped — five new
+      suites in `src/screens/__tests__/` (`SignupScreen`,
+      `ForgotPasswordScreen`, `RegisterPhoneScreen`,
+      `VerificationScreen`, `CountryPickerScreen`; 22 tests): signup
+      form rendering with the four fields, required/email-format/
+      password-match validation before `AuthenticationService.register`,
+      register → `navigate("RegisterPhone", { flow: "register",
+      username })` hand-off (issue #9) and the service-error state,
+      plus password visibility toggle and back/sign-in links; forgot
+      password rendering, email validation before `checkUserExist`,
+      success info vs service-error messages and back links; phone step
+      with the default Pakistan country row, required-phone validation,
+      mock-OTP send → `navigate("Verification", { flow, destination:
+      "+92…", username })` and the country-row → CountryPicker link;
+      verification rendering the destination subtitle + on-screen demo
+      code, short/wrong-code mock errors, valid `123456` →
+      `replace("Main")` with `StorageService.setUser({ username, phone,
+      mockSession: true })` for register vs the login-review note with
+      no session write, and the resend affordance; country picker
+      rendering/search filtering, selection → `navigate({
+      name: "RegisterPhone", params: { country }, merge: true })` and
+      the no-match empty state. Mutation-checked: dropping the signup
+      username param, flipping verification's `replace("Main")` and
+      removing the picker's `merge: true` each fail exactly the
+      matching suite (sources reverted after). 8 of 36 screens still
+      lack a suite — next areas: settings, events/favorites, mall,
+      offer. Verified: `npm run lint` (0/0), `npm run typecheck`
+      (clean), `npm test -- --ci` — 384/384 across 63 suites.)
 
 ### Blocked — do NOT implement until the owner decides
 
