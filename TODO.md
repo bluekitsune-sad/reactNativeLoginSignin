@@ -1832,7 +1832,7 @@ Rules for the factory:
       299/299 across 38 suites; mutation check (drop DEGRADED from the
       helper) fails the helper suite + the floors DEGRADED gate as
       expected.)
-- [ ] **33 of 36 screens have no direct test suite**: only
+- [x] **33 of 36 screens have no direct test suite**: only
       `SigninScreen`, `ProfileScreen` and `SearchScreen` have files under
       `src/screens/__tests__/` (grep-verified across all 37 suites) — the
       2026-11-11/12 rounds covered the mallmate kit and 2026-11-18 covered
@@ -2047,6 +2047,19 @@ Rules for the factory:
       ProfilePlaceholder. Verified: `npm run lint` (0/0 after
       `eslint --fix` on the new file), `npm run typecheck` (clean),
       `npm test -- --ci` — 425/425 across 70 suites.)
+      (Done 2026-12-02: the last screen shipped — one new suite in
+      `src/screens/__tests__/` (`ProfilePlaceholderScreen`; 4 tests):
+      route-provided title in both the header role and the EmptyState
+      body, the coming-soon fallback when `route.params` is absent, a
+      provided title with only the message defaulted, and the back
+      button. Mutation-checked: dropping the title fallback and
+      removing the back handler each fail exactly their suite, and
+      making the header ignore the route title fails the title suite
+      (sources reverted after). Final coverage sweep: all 36 screen
+      files under `src/screens/` now have a sibling suite (the 37th
+      path is the `index.js` barrel — comm-verified). Verified:
+      `npm run lint` (0/0), `npm run typecheck` (clean), `npm test --
+      --ci` — 429/429 across 71 suites.)
 
 ### Blocked — do NOT implement until the owner decides
 
