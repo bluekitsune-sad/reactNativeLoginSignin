@@ -2008,6 +2008,27 @@ Rules for the factory:
       ProfilePlaceholder. Verified: `npm run lint` (0/0),
       `npm run typecheck` (clean), `npm test -- --ci` — 408/408 across
       68 suites.)
+      (Progress 2026-12-02: the offer detail area shipped — one new
+      suite in `src/screens/__tests__/` (`OfferDetailScreen`; 9 tests):
+      full percentage-offer render (type-derived headline, title,
+      merchant row, description, Active chip, resolver-computed
+      validity, all three eligibility bullets, terms row with "3 terms"
+      count and the checkout note), BOGO + fixed-amount headlines,
+      merchant row → `MerchantDetail { merchantId }` hand-off, terms
+      sheet closed → open → close cycle (sheet title, term bullet,
+      `Validity:` line, kit Close button), the eligibility-hidden /
+      singular "1 term" branch and the sheet's no-extra-terms copy via
+      an in-test `getOfferById` fixture (persistent mock restored in
+      `afterEach` — a `mockReturnValueOnce` broke on the sheet
+      re-render), unknown-id and expired-id unavailable states, and the
+      back button. Mutation-checked: dropping the eligibility gate,
+      retargeting the merchant navigation, breaking the singular-terms
+      ternary, swapping the headline for the raw title and removing the
+      no-extra-terms copy each fail exactly the matching suite (sources
+      reverted after). 2 of 36 screens still lack a suite — next areas:
+      explore merchant list, ProfilePlaceholder. Verified: `npm run
+      lint` (0/0), `npm run typecheck` (clean), `npm test -- --ci` —
+      417/417 across 69 suites.)
 
 ### Blocked — do NOT implement until the owner decides
 
