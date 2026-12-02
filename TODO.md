@@ -1270,7 +1270,13 @@ Rules for the factory:
       `image-size` (metro's `^1.0.2` — fix is 2.x, outside the range
       without `--force`). Decide: schedule the Expo SDK upgrade (major
       work) or accept/document the debt for the pilot. Do not `--force`
-      or hand-bump majors piecemeal.
+      or hand-bump majors piecemeal. (Data refresh 2026-12-02: the
+      advisory set drifts as advisories publish — production tree now
+      49 (8 low, 16 moderate, 22 high, 3 critical), full tree 56.
+      Re-verified: `npm audit fix` (NO `--force`, dry-run) changes 30
+      packages but resolves 0 advisories — everything left is still
+      major-bound by the SDK 50 contract, so the decision is
+      unchanged.)
 - [x] **Remaining 7 mallmate kit components still have no direct test
       coverage**: the 2026-11-11 kit-test item covered 5 of 12 (Button,
       TextInput, FilterSheet, StatusChip, CapabilityCard) and closed with
