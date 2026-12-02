@@ -2029,6 +2029,24 @@ Rules for the factory:
       explore merchant list, ProfilePlaceholder. Verified: `npm run
       lint` (0/0), `npm run typecheck` (clean), `npm test -- --ci` —
       417/417 across 69 suites.)
+      (Progress 2026-12-02: the explore merchant list area shipped —
+      one new suite in `src/screens/__tests__/` (`MerchantListScreen`;
+      8 tests): first-page load (Loading → rows with category/cuisine/
+      floor subtitles and Open/Closed chips, header + mall meta,
+      end-of-list footer), row → `MerchantDetail` hand-off + back,
+      load error with the ErrorState Retry recovery (second fetch
+      refetches page 1), empty-list state, the capability-unavailable
+      state at Harbour Walk (restaurants — the first optimistic default-
+      mall fetch is dropped by the screen's requestId guard), page-2
+      append via FlatList `onEndReached`, the inline load-more error
+      with its Retry recovery, and the `outlets` route kind. Each suite
+      mutation-checked: bypassing the capability gate, dropping the
+      error `onRetry`, retargeting the row navigation and ignoring the
+      `kind` param each fail exactly the matching suite (sources
+      reverted after). 1 of 36 screens still lacks a suite —
+      ProfilePlaceholder. Verified: `npm run lint` (0/0 after
+      `eslint --fix` on the new file), `npm run typecheck` (clean),
+      `npm test -- --ci` — 425/425 across 70 suites.)
 
 ### Blocked — do NOT implement until the owner decides
 
