@@ -44,6 +44,7 @@ const MIN_PNG_BYTES = 5 * 1024;
  * an object fixture cannot round-trip through a URL.
  */
 const SCREENS = [
+  { name: "onboarding", path: "/Onboarding" },
   { name: "signin", path: "/Signin" },
   { name: "signup", path: "/Signup" },
   { name: "forgot-password", path: "/ForgotPassword" },

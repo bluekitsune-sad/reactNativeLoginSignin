@@ -27,6 +27,7 @@ import MenuItemScreen from "./merchant/MenuItemScreen";
 import MenuScreen from "./merchant/MenuScreen";
 import MerchantDetailScreen from "./merchant/MerchantDetailScreen";
 import OfferDetailScreen from "./offer/OfferDetailScreen";
+import OnboardingScreen from "./onboarding/OnboardingScreen";
 import OrderDetailScreen from "./orders/OrderDetailScreen";
 import OrderHistoryScreen from "./orders/OrderHistoryScreen";
 import ProfilePlaceholderScreen from "./profile/ProfilePlaceholderScreen";
@@ -42,6 +43,7 @@ export {
   RegisterPhoneScreen,
   VerificationScreen,
   CountryPickerScreen,
+  OnboardingScreen,
   HomeScreen,
   ExploreScreen,
   MerchantListScreen,

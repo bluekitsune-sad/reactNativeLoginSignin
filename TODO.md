@@ -93,7 +93,7 @@ Rules for the factory:
       updates, loyalty activity, event reminders, merchant alerts, plus an
       optional marketing-offers consent row; Profile → Settings navigates
       there. No persistence or backend sync yet.)
-- [ ] **First-boot onboarding slides**: on first launch show a 2–3 page
+- [x] **First-boot onboarding slides**: on first launch show a 2–3 page
       introduction before Sign in (owner decision, issue #12 2026-10-30:
       "on first boot always show a 2 to 3 page introduction then
       signin/login"), persist a seen-flag so later launches skip straight
@@ -101,7 +101,26 @@ Rules for the factory:
       restore shipped 2026-12-04: an existing user boots into Main and
       never sees onboarding). Blueprint: SCREEN_INVENTORY "Onboarding and
       identity" #2 (optional onboarding slides). Presentation only —
-      preview copy via `t()` keys (en+ur), no backend.
+      preview copy via `t()` keys (en+ur), no backend. (Done 2026-12-04:
+      `src/screens/onboarding/OnboardingScreen.js` — three presentation-
+      only slides (storefront/deals/maps icon badges, Inter copy via new
+      `onboarding.*` t() keys en+ur, page dots exposed as a progressbar
+      a11y label with the slide title, Skip on slides 1–2, Next → Get
+      started) that persist the `onboardingSeen` flag through new
+      StorageService helpers (never-reject, default false) and then
+      `navigation.replace("Signin")`. RootNavigator now gates on the flag
+      read alongside session hydration and boots: persisted session →
+      Main, else seen → Signin, else Onboarding; the route is registered
+      first, added to `RootStackParamList` and to the capture script.
+      Tests: boot suite split into three cases (first-boot Onboarding /
+      seen → Signin / session wins over onboarding), new OnboardingScreen
+      suite (render, advance-to-Get-started, Skip, progress a11y), +5
+      StorageService cases (round-trip, unexpected value, never-reject).
+      Verified: `npm run lint` (0/0), `npm run typecheck` (clean),
+      `npm test -- --ci` — 445/445 across 73 suites (was 435/435 across
+      72), `npx expo export:web` exit 0 (documented reanimated warning
+      only), `node scripts/capture-screens.mjs --skip-export` — 38/38
+      including the new onboarding capture, spot-checked as rendered UI.)
 
 ### Stage C — home and discovery
 

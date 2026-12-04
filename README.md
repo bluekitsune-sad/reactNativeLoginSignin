@@ -12,9 +12,10 @@ run on preview data from `src/mock/`.
 > their stack screens — mall selector, search + filters, restaurant/outlet
 > lists, merchant/menu/offer detail, favorites, food court + seat sessions,
 > floor map + destination search/route preview, events, order history,
-> settings. A persisted session is restored on relaunch (boots straight into
-> the shell; Sign out returns to Signin). See [TODO.md](./TODO.md) for
-> remaining work and known gaps.
+> settings. On first launch a short onboarding intro plays before Sign in;
+> a persisted session is restored on relaunch (boots straight into the
+> shell and skips onboarding; Sign out returns to Signin). See
+> [TODO.md](./TODO.md) for remaining work and known gaps.
 
 ---
 
@@ -42,7 +43,9 @@ navigation, dining and loyalty platform (pilot: LuckyOne Mall, Karachi).
   `useUserManagement`); the signed-in user is persisted to `AsyncStorage`
   and hydrated on launch — a persisted user boots straight into the MallMate
   shell (Sign out clears it and returns to Signin), otherwise the app boots
-  at Signin. The mall and favorites contexts hydrate from storage too.
+  at the first-boot onboarding intro (once that intro is finished or
+  skipped, straight at Signin). The mall and favorites contexts hydrate
+  from storage too.
 - Authentication service (`register`, `login`, `checkUserExist`, `refreshToken`)
   built on `axios`.
 - Services: `AuthenticationService`, `StorageService` and the typed axios
@@ -184,6 +187,7 @@ The expected sign‑in payload shape:
 | `src/screens/SigninScreen.js` | Sign in form and submit logic. |
 | `src/screens/SignupScreen.js` | Registration form and validation. |
 | `src/screens/ForgotPasswordScreen.js` | Email lookup for password reset. |
+| `src/screens/onboarding/OnboardingScreen.js` | First-boot intro slides before Sign in. |
 | `src/services/AuthenticationService.js` | Register / login / token refresh. |
 | `src/utils/Display.js` | `setWidth(w)` / `setHeight(h)` percentage helpers. |
 | `src/utils/userData.js` | `UserProvider` + `useUserManagement` context for the current user. |
