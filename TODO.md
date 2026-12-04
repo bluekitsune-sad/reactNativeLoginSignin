@@ -2095,6 +2095,36 @@ Rules for the factory:
       `npm run lint` (0/0), `npm run typecheck` (clean), `npm test --
       --ci` — 429/429 across 71 suites.)
 
+### Quality debt (found in the 2026-12-04 analysis)
+
+- [x] **Auth screens still rendered food-ordering subtitle copy**:
+      `auth.welcomeSubtitle` ("Enter your username and password, and
+      enjoy ordering food") and `auth.signupSubtitle` ("Join us and
+      start ordering your favorite food") — leftovers of the removed
+      food-ordering scaffold (the 2026-10-21 removal missed these two
+      strings); they render on Signin/Signup. Rewrote both en+ur to
+      MallMate-neutral copy ("Sign in to continue to MallMate" / "Create
+      an account to get started with MallMate"). No test, doc or TODO
+      referenced the old strings. Found + fixed in the same run.
+      Verified: `npm run lint` (0/0), `npm run typecheck` (clean),
+      `npm test -- --ci` — 445/445 across 73 suites; re-captured
+      signin/signup screenshots show the new copy.)
+- [x] **Capture pipeline shipped stale compositor frames**: after the
+      onboarding gate landed, `scripts/capture-screens.mjs`'s
+      `--headless --screenshot --virtual-time-budget` flow could paint
+      an earlier frame than the final DOM — the `/Signin` PNG rendered
+      the boot Onboarding route while `--dump-dom` and a real-time CDP
+      check proved the app itself was correct (all screenshot modes and
+      larger budgets reproduced it; `/ForgotPassword` showed a Sign In
+      frame in one run). Rewrote `capture()` to drive Chrome over the
+      DevTools protocol in real time (Node's built-in WebSocket, fresh
+      temp profile per screen, no new dependencies): navigate → wait for
+      load complete + stable page text → content guard rejects the
+      boot/loading frame and any non-onboarding screen showing
+      onboarding copy → screenshot. Found + fixed in the same run.
+      Verified: 38/38 captures at 390×844; signin/forgot-password
+      spot-checked as the correct screens.)
+
 ### Blocked — do NOT implement until the owner decides
 
 P0 business decisions from
