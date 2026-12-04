@@ -1,5 +1,5 @@
 /* eslint-env jest */
-import { fireEvent, render } from "@testing-library/react-native";
+import { act, fireEvent, render } from "@testing-library/react-native";
 import React from "react";
 
 import { StorageService } from "../../services";
@@ -12,21 +12,26 @@ const createNavigation = () => ({
   reset: jest.fn(),
 });
 
-const renderScreen = (navigation) =>
-  render(
+const renderScreen = async (navigation) => {
+  const utils = render(
     <UserProvider>
       <ProfileScreen navigation={navigation} />
     </UserProvider>,
   );
+  // Flush the UserProvider's storage hydration inside act so its state
+  // update cannot escape the test's act scope.
+  await act(async () => {});
+  return utils;
+};
 
 describe("ProfileScreen", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it("renders translated rows and the guest fallback header", () => {
+  it("renders translated rows and the guest fallback header", async () => {
     const navigation = createNavigation();
-    const { getByText } = renderScreen(navigation);
+    const { getByText } = await renderScreen(navigation);
 
     expect(getByText("Guest shopper")).toBeTruthy();
     expect(getByText("guest@mallmate.app")).toBeTruthy();
@@ -39,9 +44,9 @@ describe("ProfileScreen", () => {
     expect(getByText("Privacy")).toBeTruthy();
   });
 
-  it("navigates to routed destinations", () => {
+  it("navigates to routed destinations", async () => {
     const navigation = createNavigation();
-    const { getByText } = renderScreen(navigation);
+    const { getByText } = await renderScreen(navigation);
 
     fireEvent.press(getByText("Orders"));
     expect(navigation.navigate).toHaveBeenCalledWith("OrderHistory");
@@ -50,9 +55,9 @@ describe("ProfileScreen", () => {
     expect(navigation.navigate).toHaveBeenCalledWith("Settings");
   });
 
-  it("opens placeholder sections with translated title and message", () => {
+  it("opens placeholder sections with translated title and message", async () => {
     const navigation = createNavigation();
-    const { getByText } = renderScreen(navigation);
+    const { getByText } = await renderScreen(navigation);
 
     fireEvent.press(getByText("Help"));
     expect(navigation.navigate).toHaveBeenCalledWith("ProfilePlaceholder", {
@@ -67,10 +72,10 @@ describe("ProfileScreen", () => {
     });
   });
 
-  it("clears the stored user and resets navigation to Signin on sign out", () => {
+  it("clears the stored user and resets navigation to Signin on sign out", async () => {
     const removeUserSpy = jest.spyOn(StorageService, "removeUser");
     const navigation = createNavigation();
-    const { getByText } = renderScreen(navigation);
+    const { getByText } = await renderScreen(navigation);
 
     fireEvent.press(getByText("Sign out"));
 

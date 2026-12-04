@@ -110,7 +110,8 @@ covered code.
 - **State:** Redux was removed (and the old commented‑out
   `useDispatch`/`useSelector`/`src/actions` leftovers have been cleaned up).
   Current state lives in local `useState` plus React Context providers
-  (`useUserManagement` in `src/utils/userData.js`, plus the mall and
+  (`useUserManagement` in `src/utils/userData.js` — hydrates the persisted
+  user on launch so the root navigator can boot into Main, plus the mall and
   favorites contexts).
 
 ### API client helper (`src/services/apiClient.ts`)
@@ -148,9 +149,9 @@ if (res.status) {
 - **Types** live in `src/types/api.ts` (`ApiEnvelope<T>`,
   `ApiSuccessEnvelope`, `ApiFailureEnvelope`) and are re-exported from
   `src/types`. Prefer the helper over hand-rolling envelope shaping.
-- **Auth headers are not wired yet** (token restore is still on the legacy
-  backlog). When session restore lands, attach the bearer token here once —
-  not in each service.
+- **Auth headers are not wired yet** (no flow produces a real token — the
+  user session restores from AsyncStorage, but there is no bearer token to
+  attach). When a token lands, attach it here once — not in each service.
 - Prefer migrating a legacy service onto the helper only when you touch that
   service; do not mass-rewrite existing endpoints as a drive-by.
 

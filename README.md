@@ -12,7 +12,9 @@ run on preview data from `src/mock/`.
 > their stack screens — mall selector, search + filters, restaurant/outlet
 > lists, merchant/menu/offer detail, favorites, food court + seat sessions,
 > floor map + destination search/route preview, events, order history,
-> settings. See [TODO.md](./TODO.md) for remaining work and known gaps.
+> settings. A persisted session is restored on relaunch (boots straight into
+> the shell; Sign out returns to Signin). See [TODO.md](./TODO.md) for
+> remaining work and known gaps.
 
 ---
 
@@ -37,9 +39,10 @@ navigation, dining and loyalty platform (pilot: LuckyOne Mall, Karachi).
 - Sign Up screen (username / email / password with validation) and a Forgot
   Password screen (email lookup via `user-exist`).
 - Shared user state through a React Context (`UserProvider` +
-  `useUserManagement`); sign-in/sign-out write the user to `AsyncStorage`
-  (restore-on-launch is deferred — the app boots at Signin today; the mall
-  and favorites contexts do hydrate from storage).
+  `useUserManagement`); the signed-in user is persisted to `AsyncStorage`
+  and hydrated on launch — a persisted user boots straight into the MallMate
+  shell (Sign out clears it and returns to Signin), otherwise the app boots
+  at Signin. The mall and favorites contexts hydrate from storage too.
 - Authentication service (`register`, `login`, `checkUserExist`, `refreshToken`)
   built on `axios`.
 - Services: `AuthenticationService`, `StorageService` and the typed axios

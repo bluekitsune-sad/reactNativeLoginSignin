@@ -1,6 +1,6 @@
 /* eslint-env jest */
 import AsyncStorage from "@react-native-async-storage/async-storage";
-import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import React from "react";
 
 import { StorageService } from "../../services";
@@ -8,7 +8,11 @@ import { UserProvider } from "../../utils";
 import VerificationScreen from "../VerificationScreen";
 
 jest.mock("../../services", () => ({
-  StorageService: { setUser: jest.fn() },
+  StorageService: {
+    setUser: jest.fn(),
+    getUser: jest.fn(() => Promise.resolve(null)),
+    removeUser: jest.fn(),
+  },
 }));
 
 const createNavigation = () => ({
@@ -17,12 +21,17 @@ const createNavigation = () => ({
   goBack: jest.fn(),
 });
 
-const renderScreen = (navigation, route) =>
-  render(
+const renderScreen = async (navigation, route) => {
+  const utils = render(
     <UserProvider>
       <VerificationScreen navigation={navigation} route={route} />
     </UserProvider>,
   );
+  // Flush the UserProvider's storage hydration inside act so its state
+  // update cannot escape the test's act scope.
+  await act(async () => {});
+  return utils;
+};
 
 describe("VerificationScreen", () => {
   beforeEach(async () => {
@@ -30,9 +39,9 @@ describe("VerificationScreen", () => {
     await AsyncStorage.clear();
   });
 
-  it("renders the register-flow form with the destination and on-screen demo code", () => {
+  it("renders the register-flow form with the destination and on-screen demo code", async () => {
     const navigation = createNavigation();
-    const { getByRole, getByText, getByLabelText, queryByText } = renderScreen(navigation, {
+    const { getByRole, getByText, getByLabelText, queryByText } = await renderScreen(navigation, {
       params: { flow: "register", destination: "+923001234567", username: "alice" },
     });
 
@@ -49,7 +58,7 @@ describe("VerificationScreen", () => {
 
   it("rejects a short or wrong code with the mock messages", async () => {
     const navigation = createNavigation();
-    const { getByLabelText, getByRole, findByText } = renderScreen(navigation, {
+    const { getByLabelText, getByRole, findByText } = await renderScreen(navigation, {
       params: { flow: "register", destination: "+923001234567", username: "alice" },
     });
 
@@ -66,7 +75,7 @@ describe("VerificationScreen", () => {
 
   it("verifies the demo code, persists the mock session and enters the app", async () => {
     const navigation = createNavigation();
-    const { getByLabelText, getByRole } = renderScreen(navigation, {
+    const { getByLabelText, getByRole } = await renderScreen(navigation, {
       params: { flow: "register", destination: "+923001234567", username: "alice" },
     });
 
@@ -83,7 +92,7 @@ describe("VerificationScreen", () => {
 
   it("shows the login review note for the login flow and skips the session write", async () => {
     const navigation = createNavigation();
-    const { getByText, getByLabelText, getByRole } = renderScreen(navigation, {
+    const { getByText, getByLabelText, getByRole } = await renderScreen(navigation, {
       params: { flow: "login", destination: "suspicious-user" },
     });
 
@@ -100,7 +109,7 @@ describe("VerificationScreen", () => {
 
   it("resends the mock code and returns the resend affordance", async () => {
     const navigation = createNavigation();
-    const { getByText } = renderScreen(navigation, {
+    const { getByText } = await renderScreen(navigation, {
       params: { flow: "register", destination: "+923001234567", username: "alice" },
     });
 

@@ -93,6 +93,15 @@ Rules for the factory:
       updates, loyalty activity, event reminders, merchant alerts, plus an
       optional marketing-offers consent row; Profile → Settings navigates
       there. No persistence or backend sync yet.)
+- [ ] **First-boot onboarding slides**: on first launch show a 2–3 page
+      introduction before Sign in (owner decision, issue #12 2026-10-30:
+      "on first boot always show a 2 to 3 page introduction then
+      signin/login"), persist a seen-flag so later launches skip straight
+      to the auth flow — or straight into the restored session (session
+      restore shipped 2026-12-04: an existing user boots into Main and
+      never sees onboarding). Blueprint: SCREEN_INVENTORY "Onboarding and
+      identity" #2 (optional onboarding slides). Presentation only —
+      preview copy via `t()` keys (en+ur), no backend.
 
 ### Stage C — home and discovery
 
@@ -2192,21 +2201,40 @@ P0 — App is broken / blocking
   - `setUser` now `JSON.stringify`s before writing to `AsyncStorage`.
   - `getUser` reads the same `"user"` key that `setUser` writes and parses it.
   - Added `removeUser()`; fixed the `AsyncSorage` typo.
-- [ ] Persist the token and restore session on app launch; wire
-      `refreshToken()` and auth headers into the services and
-      `src/services/apiClient.ts` once token storage exists (the old
-      `utils/Generator.js#authHeader` helper no longer exists — deleted
-      in the dead-code sweep — and no header code is wired anywhere
-      today). (Skipped 2026-10-23: the
-      token/refresh/header halves need a live backend contract — no flow
-      produces a token today (the mock OTP session is
-      `{username, phone, mockSession: true}`; real login always fails
-      without a backend), so inventing a token/refresh shape would guess
-      the API. The client-only half is itself a UX decision: restoring the
-      persisted user in `UserProvider` is pointless while the app always
-      boots at Signin, and auto-booting into Main needs a sign-out escape
-      hatch (see the 2026-10-23 analysis item on missing sign-out). Needs
-      owner direction.)
+- [x] **Restore the persisted session on app launch (client-only half of
+      the old "Persist the token and restore session" item)**:
+      `UserProvider` hydrates the stored user from AsyncStorage on mount
+      (exposing a `hydrated` flag) and the root navigator holds a themed
+      loading frame until the read settles, then boots into `Main` when a
+      user exists and at `Signin` otherwise — the owner decided this on
+      issue #12 (2026-10-30: "if there is user data in persistent memory
+      then load into the main page of the app"; Remember me confirmed
+      good, already shipped). Sign-out (2026-10-23) clears storage +
+      resets the stack to Signin, so the escape hatch holds; web deep
+      links still override the boot route (capture script unaffected).
+      An in-flight hydration read cannot clobber a newer
+      `updateUser`/`resetUser` (wroteRef guard). (Done 2026-12-04:
+      hydration in `src/utils/userData.js` + `RootNavigator` gate and
+      `initialRouteName={userData ? "Main" : "Signin"}` in
+      `src/navigators/index.js`; 4 new UserProvider hydration tests +
+      2 navigator boot tests, mutation-checked (hard-coding
+      `initialRouteName` to Signin or dropping the `hydrated` gate each
+      fails the boots-into-Main case; removing the wroteRef guard fails
+      the clobber test); screen-test render helpers now flush hydration
+      inside `act` (zero new act warnings). Verified: `npm run lint`
+      (0/0), `npm run typecheck` (clean), `npm test -- --ci` — 435/435
+      across 72 suites (was 429/429 across 71), `npx expo export:web`
+      exit 0.)
+- [ ] **Persist the auth token and wire `refreshToken()` into the auth
+      flow** (the remaining backend half of the old item): no flow
+      produces a real token today — the mock OTP session is
+      `{username, phone, mockSession: true}` and real login always fails
+      without a backend — so inventing a token/refresh shape would guess
+      the API (Skipped 2026-10-23). Needs a live backend contract; when
+      one exists, persist the token, call `refreshToken()` before expiry
+      and attach the bearer header once in `apiClient.ts` (AGENTS.md —
+      pairs with the P3 auth-headers item below). The client-only
+      session-restore half shipped 2026-12-04 (see the [x] item above).
 - [x] Decide on a state library (Redux Toolkit vs React Query vs Context) and
       remove the commented‑out `react-redux` / `src/actions` leftovers in
       `FoodCard.js` and `RestaurantCard.js`. (Done: Context is the decision —

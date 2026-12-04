@@ -1,5 +1,5 @@
 /* eslint-env jest */
-import { fireEvent, render, waitFor } from "@testing-library/react-native";
+import { act, fireEvent, render, waitFor } from "@testing-library/react-native";
 import React from "react";
 
 import { AuthenticationService, StorageService } from "../../services";
@@ -10,7 +10,7 @@ jest.mock("../../services", () => ({
   AuthenticationService: { login: jest.fn() },
   StorageService: {
     setUser: jest.fn(),
-    getUser: jest.fn(),
+    getUser: jest.fn(() => Promise.resolve(null)),
     removeUser: jest.fn(),
     setRememberedUsername: jest.fn(),
     getRememberedUsername: jest.fn(() => Promise.resolve(null)),
@@ -24,21 +24,26 @@ const createNavigation = () => ({
   goBack: jest.fn(),
 });
 
-const renderScreen = (navigation) =>
-  render(
+const renderScreen = async (navigation) => {
+  const utils = render(
     <UserProvider>
       <SigninScreen navigation={navigation} />
     </UserProvider>,
   );
+  // Flush the UserProvider's storage hydration inside act so its state
+  // update cannot escape the test's act scope.
+  await act(async () => {});
+  return utils;
+};
 
 describe("SigninScreen", () => {
   beforeEach(() => {
     jest.clearAllMocks();
   });
 
-  it("renders the sign-in form without social sign-in buttons", () => {
+  it("renders the sign-in form without social sign-in buttons", async () => {
     const navigation = createNavigation();
-    const { getAllByText, getByLabelText, queryByText } = renderScreen(navigation);
+    const { getAllByText, getByLabelText, queryByText } = await renderScreen(navigation);
 
     expect(getAllByText("Sign In")).toHaveLength(2); // header + button
     expect(getByLabelText("Username")).toBeTruthy();
@@ -54,7 +59,7 @@ describe("SigninScreen", () => {
       status: false,
       message: "Please fill up all fields",
     });
-    const { findByText, getByLabelText, getByRole } = renderScreen(navigation);
+    const { findByText, getByLabelText, getByRole } = await renderScreen(navigation);
 
     fireEvent.changeText(getByLabelText("Username"), "alice");
     fireEvent.changeText(getByLabelText("Password"), "wrong");
@@ -75,7 +80,7 @@ describe("SigninScreen", () => {
       message: "ok",
       data: { username: "alice" },
     });
-    const { getByLabelText, getByRole } = renderScreen(navigation);
+    const { getByLabelText, getByRole } = await renderScreen(navigation);
 
     fireEvent.changeText(getByLabelText("Username"), "alice");
     fireEvent.changeText(getByLabelText("Password"), "secret");
@@ -95,7 +100,7 @@ describe("SigninScreen", () => {
       message: "ok",
       data: { username: "suspicious-user" },
     });
-    const { getByLabelText, getByRole } = renderScreen(navigation);
+    const { getByLabelText, getByRole } = await renderScreen(navigation);
 
     fireEvent.changeText(getByLabelText("Username"), "suspicious-user");
     fireEvent.changeText(getByLabelText("Password"), "secret");
@@ -110,9 +115,9 @@ describe("SigninScreen", () => {
     expect(navigation.replace).not.toHaveBeenCalledWith("Main");
   });
 
-  it("navigates to the forgot-password and signup screens", () => {
+  it("navigates to the forgot-password and signup screens", async () => {
     const navigation = createNavigation();
-    const { getByText } = renderScreen(navigation);
+    const { getByText } = await renderScreen(navigation);
 
     fireEvent.press(getByText("Forgot Password"));
     expect(navigation.navigate).toHaveBeenCalledWith("ForgotPassword");
@@ -121,18 +126,18 @@ describe("SigninScreen", () => {
     expect(navigation.navigate).toHaveBeenCalledWith("Signup");
   });
 
-  it("toggles the password visibility affordance", () => {
+  it("toggles the password visibility affordance", async () => {
     const navigation = createNavigation();
-    const { getByLabelText } = renderScreen(navigation);
+    const { getByLabelText } = await renderScreen(navigation);
 
     expect(getByLabelText("Show password")).toBeTruthy();
     fireEvent.press(getByLabelText("Show password"));
     expect(getByLabelText("Hide password")).toBeTruthy();
   });
 
-  it("exposes Remember me as a labelled switch that toggles its checked state", () => {
+  it("exposes Remember me as a labelled switch that toggles its checked state", async () => {
     const navigation = createNavigation();
-    const { getByRole } = renderScreen(navigation);
+    const { getByRole } = await renderScreen(navigation);
 
     const toggle = getByRole("switch", { name: "Remember me" });
     expect(toggle.props.accessibilityState).toEqual({ checked: false });
@@ -145,7 +150,7 @@ describe("SigninScreen", () => {
   it("prefills the username and checks the switch when one is remembered", async () => {
     const navigation = createNavigation();
     StorageService.getRememberedUsername.mockResolvedValueOnce("alice");
-    const { findByLabelText, getByRole } = renderScreen(navigation);
+    const { findByLabelText, getByRole } = await renderScreen(navigation);
 
     expect((await findByLabelText("Username")).props.value).toBe("alice");
     expect(getByRole("switch", { name: "Remember me" }).props.accessibilityState.checked).toBe(
@@ -160,7 +165,7 @@ describe("SigninScreen", () => {
       message: "ok",
       data: { username: "alice" },
     });
-    const { getByLabelText, getByRole } = renderScreen(navigation);
+    const { getByLabelText, getByRole } = await renderScreen(navigation);
 
     fireEvent.press(getByRole("switch", { name: "Remember me" }));
     fireEvent.changeText(getByLabelText("Username"), "alice");
@@ -179,7 +184,7 @@ describe("SigninScreen", () => {
       message: "ok",
       data: { username: "alice" },
     });
-    const { getByLabelText, getByRole } = renderScreen(navigation);
+    const { getByLabelText, getByRole } = await renderScreen(navigation);
 
     fireEvent.changeText(getByLabelText("Username"), "alice");
     fireEvent.changeText(getByLabelText("Password"), "secret");
