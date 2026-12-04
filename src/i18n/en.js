@@ -315,10 +315,10 @@ export const en = {
   auth: {
     signIn: "Sign In",
     welcome: "Welcome",
-    welcomeSubtitle: "Enter your username and password, and enjoy ordering food",
+    welcomeSubtitle: "Sign in to continue to MallMate",
     signUp: "Sign Up",
     createAccount: "Create account",
-    signupSubtitle: "Join us and start ordering your favorite food",
+    signupSubtitle: "Create an account to get started with MallMate",
     username: "Username",
     email: "Email",
     password: "Password",

@@ -8,14 +8,19 @@
  *      is already fresh).
  *   2. A tiny static server serves `web-build/` with an SPA fallback so
  *      deep-link URLs (`/Main/Home`, `/MerchantDetail?merchantId=…`) load.
- *   3. Headless Chrome/Chromium (`--headless --screenshot`) opens each
- *      screen URL — the navigator enables web deep linking for this — and
+ *   3. Headless Chrome/Chromium is driven over the DevTools protocol
+ *      (CDP; Node's built-in WebSocket — needs Node 22+): each screen URL
+ *      is opened in a fresh temp profile, the script waits until the page
+ *      text is complete and stable (real time — the old
+ *      `--screenshot --virtual-time-budget` pipeline captured stale
+ *      compositor frames, e.g. the boot Onboarding route under /Signin),
+ *      rejects captures that still show the boot/loading frame, then
  *      writes a PNG per screen.
  *
  * Chrome binary resolution order: $CHROME_PATH, google-chrome-stable,
  * google-chrome, chromium, chromium-browser (first that responds to
  * `--version`). Fails the run with a non-zero exit code if any capture
- * is missing or suspiciously small.
+ * is missing, suspiciously small, or fails the content guard.
  *
  * Usage:
  *   node scripts/capture-screens.mjs [--skip-export] [--out DIR] [--port N]
@@ -23,16 +28,31 @@
  */
 
 import { spawn, spawnSync } from "node:child_process";
-import { createReadStream, existsSync, mkdirSync, statSync } from "node:fs";
+import {
+  createReadStream,
+  existsSync,
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  statSync,
+  writeFileSync,
+} from "node:fs";
 import http from "node:http";
+import os from "node:os";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 
 const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
 const WEB_BUILD = path.join(ROOT, "web-build");
 const VIEWPORT = { width: 390, height: 844 };
-const VIRTUAL_TIME_BUDGET_MS = 20000;
 const MIN_PNG_BYTES = 5 * 1024;
+const NAVIGATION_TIMEOUT_MS = 15000;
+const MIN_WAIT_MS = 1200;
+const STABILITY_GAP_MS = 400;
+const SETTLE_MS = 300;
+/** Boot-intermediate guard: no non-onboarding screen may show this copy. */
+const ONBOARDING_GUARD_TEXT = "Every mall in one app";
 
 /**
  * Screens to capture: name → deep-link path. Mock data drives most of the
@@ -173,10 +193,73 @@ function startStaticServer(rootDir, port) {
   });
 }
 
-function capture(chromeBin, url, outFile) {
-  return new Promise((resolve, reject) => {
-    const args = [
-      "--headless",
+function sleep(ms) {
+  return new Promise((resolve) => setTimeout(resolve, ms));
+}
+
+function readDevToolsPort(userDataDir) {
+  try {
+    const firstLine = readFileSync(path.join(userDataDir, "DevToolsActivePort"), "utf8")
+      .split("\n")[0]
+      .trim();
+    const port = Number(firstLine);
+    return Number.isInteger(port) && port > 0 ? port : null;
+  } catch {
+    return null;
+  }
+}
+
+async function connectCdp(port) {
+  const targets = await fetch(`http://127.0.0.1:${port}/json/list`).then((res) => res.json());
+  const page = targets.find((target) => target.type === "page");
+  if (!page?.webSocketDebuggerUrl) {
+    throw new Error("No DevTools page target found");
+  }
+  const ws = new WebSocket(page.webSocketDebuggerUrl);
+  await new Promise((resolve, reject) => {
+    ws.addEventListener("open", resolve, { once: true });
+    ws.addEventListener("error", () => reject(new Error("DevTools WebSocket failed")), {
+      once: true,
+    });
+  });
+  let nextId = 0;
+  const pending = new Map();
+  ws.addEventListener("message", (event) => {
+    const message = JSON.parse(event.data);
+    if (message.id && pending.has(message.id)) {
+      pending.get(message.id)(message);
+      pending.delete(message.id);
+    }
+  });
+  const send = (method, params = {}) =>
+    new Promise((resolve, reject) => {
+      const id = (nextId += 1);
+      pending.set(id, (message) => {
+        if (message.error) reject(new Error(`${method}: ${message.error.message}`));
+        else resolve(message.result);
+      });
+      ws.send(JSON.stringify({ id, method, params }));
+    });
+  return { ws, send };
+}
+
+/**
+ * Open `url` in a fresh headless Chrome profile, wait (real time) until the
+ * page text is complete, stable and passes the content guard, then write a
+ * screenshot of the current frame. Real-time waits matter: the previous
+ * `--screenshot --virtual-time-budget` pipeline captured stale compositor
+ * frames (the boot Onboarding route under /Signin once the onboarding gate
+ * landed), while the DOM already showed the target screen.
+ */
+async function capture(chromeBin, url, outFile, screenName) {
+  if (typeof WebSocket === "undefined") {
+    throw new Error("Node 22+ is required (built-in WebSocket) to run the capture pipeline");
+  }
+  const userDataDir = mkdtempSync(path.join(os.tmpdir(), "mallmate-capture-"));
+  const child = spawn(
+    chromeBin,
+    [
+      "--headless=new",
       "--no-sandbox",
       "--disable-gpu",
       "--disable-dev-shm-usage",
@@ -184,32 +267,100 @@ function capture(chromeBin, url, outFile) {
       "--mute-audio",
       "--force-device-scale-factor=1",
       `--window-size=${VIEWPORT.width},${VIEWPORT.height}`,
-      `--virtual-time-budget=${VIRTUAL_TIME_BUDGET_MS}`,
-      `--screenshot=${outFile}`,
-      url,
-    ];
-    const child = spawn(chromeBin, args, { stdio: ["ignore", "ignore", "pipe"] });
-    let stderr = "";
-    child.stderr.on("data", (chunk) => {
-      stderr += chunk.toString();
-    });
-    const timer = setTimeout(() => {
-      child.kill("SIGKILL");
-      reject(new Error(`Timed out: ${url}`));
-    }, VIRTUAL_TIME_BUDGET_MS + 15000);
-    child.on("error", (err) => {
-      clearTimeout(timer);
-      reject(err);
-    });
-    child.on("close", (code) => {
-      clearTimeout(timer);
-      if (!existsSync(outFile)) {
-        reject(new Error(`No screenshot written for ${url} (exit ${code}): ${stderr.slice(-500)}`));
-        return;
-      }
-      resolve();
-    });
+      `--user-data-dir=${userDataDir}`,
+      "--remote-debugging-port=0",
+      "about:blank",
+    ],
+    { stdio: ["ignore", "ignore", "pipe"] },
+  );
+  let stderr = "";
+  child.stderr.on("data", (chunk) => {
+    stderr += chunk.toString();
   });
+
+  const killAndCleanup = () => {
+    child.kill("SIGKILL");
+    rmSync(userDataDir, { recursive: true, force: true });
+  };
+
+  try {
+    let port = null;
+    const deadline = Date.now() + 10000;
+    while (!port && Date.now() < deadline) {
+      if (child.exitCode !== null) {
+        throw new Error(`Chrome exited early (code ${child.exitCode}): ${stderr.slice(-300)}`);
+      }
+      port = readDevToolsPort(userDataDir);
+      if (!port) await sleep(100);
+    }
+    if (!port) throw new Error("Chrome DevTools port never appeared");
+
+    const { ws, send } = await connectCdp(port);
+    try {
+      await send("Page.enable");
+      await send("Runtime.enable");
+      await send("Emulation.setDeviceMetricsOverride", {
+        width: VIEWPORT.width,
+        height: VIEWPORT.height,
+        deviceScaleFactor: 1,
+        mobile: false,
+      });
+      await send("Page.navigate", { url });
+
+      const startedAt = Date.now();
+      let previousText = null;
+      let stablePolls = 0;
+      let lastText = "";
+      while (Date.now() - startedAt < NAVIGATION_TIMEOUT_MS) {
+        await sleep(previousText === null ? MIN_WAIT_MS : STABILITY_GAP_MS);
+        const result = await send("Runtime.evaluate", {
+          expression: `(() => {
+            const text = (document.body && document.body.innerText) || "";
+            return JSON.stringify({ ready: document.readyState, text });
+          })()`,
+          returnByValue: true,
+        });
+        const { ready, text } = JSON.parse(result.result.value);
+        lastText = text;
+        const normalized = text.replace(/\s+/g, " ").trim();
+        const isOnboarding = screenName === "onboarding";
+        const showsOnboarding = normalized.includes(ONBOARDING_GUARD_TEXT);
+        // Ready = load complete, real content (not the boot LoadingState
+        // frame), text unchanged across polls, and the right side of the
+        // onboarding guard.
+        const contentReady =
+          ready === "complete" &&
+          normalized.length >= 30 &&
+          (isOnboarding ? showsOnboarding : !showsOnboarding);
+        stablePolls = contentReady && text === previousText ? stablePolls + 1 : 0;
+        previousText = text;
+        if (stablePolls >= 1) break;
+      }
+      if (stablePolls < 1) {
+        throw new Error(
+          `Page never reached stable content (last text: ${lastText
+            .replace(/\s+/g, " ")
+            .trim()
+            .slice(0, 120)})`,
+        );
+      }
+
+      await sleep(SETTLE_MS);
+      const shot = await send("Page.captureScreenshot", { format: "png" });
+      writeFileSync(outFile, Buffer.from(shot.data, "base64"));
+      ws.close();
+    } finally {
+      try {
+        ws.close();
+      } catch {
+        /* already closed */
+      }
+    }
+  } catch (err) {
+    killAndCleanup();
+    throw err instanceof Error ? err : new Error(String(err));
+  }
+  killAndCleanup();
 }
 
 async function main() {
@@ -229,9 +380,7 @@ async function main() {
   console.log(`\nUsing browser: ${chromeBin}`);
 
   mkdirSync(outDir, { recursive: true });
-  const targets = args.only
-    ? SCREENS.filter((screen) => args.only.includes(screen.name))
-    : SCREENS;
+  const targets = args.only ? SCREENS.filter((screen) => args.only.includes(screen.name)) : SCREENS;
   if (!targets.length) throw new Error(`No matching screens for --only ${args.only}`);
 
   const server = await startStaticServer(WEB_BUILD, args.port);
@@ -243,7 +392,7 @@ async function main() {
     const outFile = path.join(outDir, `${screen.name}.png`);
     const url = `${base}${screen.path}`;
     try {
-      await capture(chromeBin, url, outFile);
+      await capture(chromeBin, url, outFile, screen.name);
       const bytes = statSync(outFile).size;
       if (bytes < MIN_PNG_BYTES) {
         failures.push(`${screen.name}: screenshot only ${bytes} bytes`);
@@ -259,7 +408,9 @@ async function main() {
   }
 
   server.close();
-  console.log(`\nCaptured ${successes}/${targets.length} screens into ${path.relative(ROOT, outDir)}/`);
+  console.log(
+    `\nCaptured ${successes}/${targets.length} screens into ${path.relative(ROOT, outDir)}/`,
+  );
   if (failures.length) {
     console.error("Failures:");
     failures.forEach((failure) => console.error(`  - ${failure}`));

@@ -312,10 +312,10 @@ export const ur = {
   auth: {
     signIn: "سائن ان",
     welcome: "خوش آمدید",
-    welcomeSubtitle: "اپنا صارف نام اور پاس ورڈ درج کریں اور کھانے کی آرڈرنگ کا لطف اٹھائیں",
+    welcomeSubtitle: "MallMate میں جاری رکھنے کے لیے سائن ان کریں",
     signUp: "سائن اپ",
     createAccount: "اکاؤنٹ بنائیں",
-    signupSubtitle: "ہمارے ساتھ شامل ہیں اور اپنے پسندیدہ کھانے کی آرڈر شروع کریں",
+    signupSubtitle: "MallMate میں شروع کرنے کے لیے اپنا اکاؤنٹ بنائیں",
     username: "صارف نام",
     email: "ای میل",
     password: "پاس ورڈ",
