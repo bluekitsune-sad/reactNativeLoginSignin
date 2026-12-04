@@ -27,6 +27,18 @@ export const en = {
     showCount: "Show {count}",
     apply: "Apply",
   },
+  onboarding: {
+    page1Title: "Every mall in one app",
+    page1Body: "Browse multiple malls, their stores, offers and events — all in one place.",
+    page2Title: "Discover deals and events",
+    page2Body: "See active discounts, featured picks and what's on this week at your mall.",
+    page3Title: "Find your way, earn rewards",
+    page3Body: "Explore floor maps and directions, and keep an eye on your rewards balance.",
+    next: "Next",
+    getStarted: "Get started",
+    skip: "Skip",
+    slideLabel: "Introduction {current} of {total}: {title}",
+  },
   mall: {
     switchMall: "Switch mall",
     mapsUnavailable: "Maps unavailable",

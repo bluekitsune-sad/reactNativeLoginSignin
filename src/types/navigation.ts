@@ -11,6 +11,8 @@ import type { StackScreenProps } from "@react-navigation/stack";
  * pass (string ids typed as `string`, opaque mock objects as `unknown`).
  */
 export type RootStackParamList = {
+  // Pre-auth
+  Onboarding: undefined;
   // Auth
   Signin: undefined;
   Signup: undefined;

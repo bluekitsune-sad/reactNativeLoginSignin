@@ -110,6 +110,28 @@ describe("StorageService mall slug", () => {
   });
 });
 
+describe("StorageService onboarding seen flag", () => {
+  beforeEach(async () => {
+    await AsyncStorage.clear();
+    jest.clearAllMocks();
+  });
+
+  it("resolves false when the intro has never been seen", async () => {
+    await expect(StorageService.getOnboardingSeen()).resolves.toBe(false);
+  });
+
+  it("round-trips the seen flag as '1' under the shared key", async () => {
+    await StorageService.setOnboardingSeen();
+    await expect(AsyncStorage.getItem("onboardingSeen")).resolves.toBe("1");
+    await expect(StorageService.getOnboardingSeen()).resolves.toBe(true);
+  });
+
+  it("resolves false for an unexpected stored value", async () => {
+    await AsyncStorage.setItem("onboardingSeen", "nope");
+    await expect(StorageService.getOnboardingSeen()).resolves.toBe(false);
+  });
+});
+
 describe("StorageService never rejects (fire-and-forget safe)", () => {
   beforeEach(async () => {
     await AsyncStorage.clear();
@@ -169,5 +191,15 @@ describe("StorageService never rejects (fire-and-forget safe)", () => {
   it("getRememberedUsername resolves null when AsyncStorage.getItem rejects", async () => {
     AsyncStorage.getItem.mockRejectedValueOnce(new Error("read failed"));
     await expect(StorageService.getRememberedUsername()).resolves.toBeNull();
+  });
+
+  it("setOnboardingSeen resolves when AsyncStorage.setItem rejects", async () => {
+    AsyncStorage.setItem.mockRejectedValueOnce(new Error("disk full"));
+    await expect(StorageService.setOnboardingSeen()).resolves.toBeUndefined();
+  });
+
+  it("getOnboardingSeen resolves false when AsyncStorage.getItem rejects", async () => {
+    AsyncStorage.getItem.mockRejectedValueOnce(new Error("read failed"));
+    await expect(StorageService.getOnboardingSeen()).resolves.toBe(false);
   });
 });

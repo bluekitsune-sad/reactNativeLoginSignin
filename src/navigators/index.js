@@ -1,6 +1,6 @@
 import { NavigationContainer } from "@react-navigation/native";
 import { createStackNavigator } from "@react-navigation/stack";
-import React from "react";
+import React, { useEffect, useState } from "react";
 import { Platform, StyleSheet, View } from "react-native";
 
 import { LoadingState } from "../components";
@@ -12,6 +12,7 @@ import {
   RegisterPhoneScreen,
   VerificationScreen,
   CountryPickerScreen,
+  OnboardingScreen,
   MallSelectorScreen,
   MerchantDetailScreen,
   MenuItemScreen,
@@ -38,6 +39,7 @@ import {
   OrderHistoryScreen,
   OrderDetailScreen,
 } from "../screens";
+import { StorageService } from "../services";
 import MainTabNavigator from "./MainTabNavigator";
 import { FavoritesProvider, MallProvider, UserProvider, useUserManagement } from "../utils";
 
@@ -57,15 +59,30 @@ const linking =
     : undefined;
 
 /**
- * Root stack. Waits for the UserProvider storage hydration before choosing
- * the boot route: a persisted user boots into Main (session restore, issue
- * #12), everyone else at Signin. Deep links (web) still win over
- * `initialRouteName` when the URL matches a route.
+ * Root stack. Waits for the UserProvider storage hydration AND the
+ * onboarding seen-flag read before choosing the boot route: a persisted
+ * user boots into Main (session restore, issue #12), everyone else at the
+ * first-boot Onboarding intro (owner decision, issue #12) or — once that
+ * intro has been finished/skipped — at Signin. Deep links (web) still win
+ * over `initialRouteName` when the URL matches a route.
  */
 const RootNavigator = () => {
   const { userData, hydrated } = useUserManagement();
+  const [onboarding, setOnboarding] = useState({ loaded: false, seen: false });
 
-  if (!hydrated) {
+  useEffect(() => {
+    let cancelled = false;
+    StorageService.getOnboardingSeen().then((seen) => {
+      if (!cancelled) {
+        setOnboarding({ loaded: true, seen });
+      }
+    });
+    return () => {
+      cancelled = true;
+    };
+  }, []);
+
+  if (!hydrated || !onboarding.loaded) {
     return (
       <View style={styles.boot}>
         <LoadingState />
@@ -73,13 +90,13 @@ const RootNavigator = () => {
     );
   }
 
+  const initialRouteName = userData ? "Main" : onboarding.seen ? "Signin" : "Onboarding";
+
   return (
     <NavigationContainer linking={linking}>
-      <Stack.Navigator
-        initialRouteName={userData ? "Main" : "Signin"}
-        screenOptions={{ headerShown: false }}
-      >
+      <Stack.Navigator initialRouteName={initialRouteName} screenOptions={{ headerShown: false }}>
         <>
+          <Stack.Screen name="Onboarding" component={OnboardingScreen} />
           <Stack.Screen name="Signin" component={SigninScreen} />
           <Stack.Screen name="Signup" component={SignupScreen} />
           <Stack.Screen name="ForgotPassword" component={ForgotPasswordScreen} />
