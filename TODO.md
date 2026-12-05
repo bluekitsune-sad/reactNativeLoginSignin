@@ -1288,23 +1288,27 @@ Rules for the factory:
       `npm test -- --ci` — 172/172 across 23 suites,
       `npx expo export:web` compiles (exit 0, documented reanimated
       warning only).)
-- [ ] **Remaining 46 production `npm audit` advisories need an owner
+- [ ] **Remaining 67 production `npm audit` advisories need an owner
       decision: Expo SDK upgrade vs accept the toolchain debt** (narrowed
-      2026-11-15 after the non-major half was cleared above): 1 critical
-      (`tar` via expo), 20 high, 22 moderate, 3 low — every fix is a
-      semver-major pinned by the SDK 50 contract: `expo`/`@expo/*` →
-      the SDK 58 line, `@react-navigation/*@6` → v7 (API migration),
-      `react-native` → 0.88, `@expo/webpack-config` → 18. Plus
-      `image-size` (metro's `^1.0.2` — fix is 2.x, outside the range
-      without `--force`). Decide: schedule the Expo SDK upgrade (major
-      work) or accept/document the debt for the pilot. Do not `--force`
-      or hand-bump majors piecemeal. (Data refresh 2026-12-02: the
-      advisory set drifts as advisories publish — production tree now
+      2026-11-15 after the non-major half was cleared above): originally
+      1 critical (`tar` via expo), 20 high, 22 moderate, 3 low — every
+      fix is a semver-major pinned by the SDK 50 contract:
+      `expo`/`@expo/*` → the SDK 58 line, `@react-navigation/*@6` → v7
+      (API migration), `react-native` → 0.88, `@expo/webpack-config` →
+      18. Plus `image-size` (metro's `^1.0.2` — fix is 2.x, outside the
+      range without `--force`). Decide: schedule the Expo SDK upgrade
+      (major work) or accept/document the debt for the pilot. Do not
+      `--force` or hand-bump majors piecemeal. (Data refresh 2026-12-02:
+      the advisory set drifts as advisories publish — production tree now
       49 (8 low, 16 moderate, 22 high, 3 critical), full tree 56.
       Re-verified: `npm audit fix` (NO `--force`, dry-run) changes 30
       packages but resolves 0 advisories — everything left is still
       major-bound by the SDK 50 contract, so the decision is
-      unchanged.)
+      unchanged.) (Data refresh 2026-12-05: production tree 67 (2 low,
+      40 moderate, 22 high, 3 critical), full tree 97 — the set keeps
+      drifting as advisories publish; re-verified `npm audit fix` (NO
+      `--force`, dry-run) still resolves 0 advisories (67→67 prod,
+      97→97 full), so the owner decision is unchanged.)
 - [x] **Remaining 7 mallmate kit components still have no direct test
       coverage**: the 2026-11-11 kit-test item covered 5 of 12 (Button,
       TextInput, FilterSheet, StatusChip, CapabilityCard) and closed with
