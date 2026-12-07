@@ -2129,6 +2129,38 @@ Rules for the factory:
       Verified: 38/38 captures at 390×844; signin/forgot-password
       spot-checked as the correct screens.)
 
+### Quality debt (found in the 2026-12-07 analysis)
+
+- [ ] **README prerequisites understate the capture pipeline's Node
+      requirement**: "Getting started → Prerequisites" says "Node.js 18+
+      and npm", and the `npm run capture:screens` table row mentions only
+      "needs a local Chrome/Chromium" — but `scripts/capture-screens.mjs`
+      hard-requires Node 22+ (its header comment says "Node's built-in
+      WebSocket — needs Node 22+", and `capture()` throws "Node 22+ is
+      required (built-in WebSocket) to run the capture pipeline" when
+      `WebSocket` is undefined, as on Node 18/20). No `engines` field or
+      `.nvmrc` corrects the README. Fix: state Node 22+ as the
+      prerequisite (or call out the capture script's requirement
+      separately in the table row).
+- [ ] **README automation table overstates `opencode.yml`'s blocked-run
+      behaviour**: the `opencode.yml` row says "Blocked? It opens a
+      question issue @-mentioning you instead of guessing" as blanket
+      behaviour, but only the `issue-task` job does that
+      (`.github/workflows/opencode.yml` issue-task `gh issue create
+      --title "question: …"`); the `comment-task` job (issue_comment +
+      pull_request_review_comment triggers) instead instructs the agent
+      to "comment your numbered questions on the thread instead of
+      guessing" and never creates an issue. Fix: distinguish the two
+      jobs in the cell.
+- [ ] **README project-structure tree omits shipped top-level files**:
+      the tree reads as a complete root listing (`├── …└── src/`) but
+      leaves out `AGENTS.md` (linked from the README body),
+      `babel.config.js` (referenced in README), `jest.setup.js` (wired
+      via package.json `jest.setupFiles`), `LICENSE` (linked at the
+      bottom), plus `.eslintrc.js`, `.prettierrc` and
+      `package-lock.json`. Every listed entry exists; the gap is
+      omission. Fix: add them (or a config-files line) to the tree.
+
 ### Blocked — do NOT implement until the owner decides
 
 P0 business decisions from
