@@ -2164,7 +2164,7 @@ Rules for the factory:
       verified by re-reading the cell against `opencode.yml`
       issue-task's `gh issue create` step and comment-task's
       "comment your numbered questions on the thread" instruction.)
-- [ ] **README project-structure tree omits shipped top-level files**:
+- [x] **README project-structure tree omits shipped top-level files**:
       the tree reads as a complete root listing (`├── …└── src/`) but
       leaves out `AGENTS.md` (linked from the README body),
       `babel.config.js` (referenced in README), `jest.setup.js` (wired
@@ -2172,6 +2172,13 @@ Rules for the factory:
       bottom), plus `.eslintrc.js`, `.prettierrc` and
       `package-lock.json`. Every listed entry exists; the gap is
       omission. Fix: add them (or a config-files line) to the tree.
+      (Done 2026-12-08: all seven added as individual entries —
+      `package-lock.json` after `package.json`, `babel.config.js` +
+      `jest.setup.js` after `tsconfig.json`, `.eslintrc.js` +
+      `.prettierrc` after `webpack.config.js`, and `AGENTS.md` +
+      `LICENSE` before `TODO.md` — each with a one-line comment.
+      Verified against a root `ls -A`: every added path exists.
+      Doc-only — verified by re-reading the tree.)
 
 ### Blocked — do NOT implement until the owner decides
 

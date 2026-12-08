@@ -160,12 +160,19 @@ The expected sign‑in payload shape:
 ├── App.js                     # Entry point: loads fonts, renders navigator
 ├── app.json                   # Expo app config (name, icons, splash)
 ├── package.json
+├── package-lock.json          # npm lockfile (reproducible installs)
 ├── tsconfig.json              # Incremental TypeScript setup (allowJs)
+├── babel.config.js            # Babel preset (babel-preset-expo)
+├── jest.setup.js              # Jest setup (safe-area mock), wired via package.json setupFiles
 ├── webpack.config.js          # Expo web build config (node crypto shim)
+├── .eslintrc.js               # ESLint config (eslint-config-universe)
+├── .prettierrc                # Prettier options (printWidth 100)
 ├── assets/                    # Expo icons / splash images
 ├── scripts/                   # Local tooling (screen-capture pipeline)
 ├── MallMate_Project_Blueprint/ # PRD, API spec, ERD, screen inventory, design system
 ├── .github/workflows/         # Software-factory automation (opencode.yml, opencode-cron.yml)
+├── AGENTS.md                  # Working agreement for agents and humans
+├── LICENSE                    # MIT
 ├── TODO.md                    # Living backlog (the factory's task queue)
 └── src/
     ├── __tests__/             # Repo-root tests (icon-name glyphmap validation)
