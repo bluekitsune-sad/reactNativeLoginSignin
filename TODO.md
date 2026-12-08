@@ -2148,7 +2148,7 @@ Rules for the factory:
       row now says "needs Node.js 22+ and a local Chrome/Chromium".
       Doc-only — verified by re-reading both edited lines against
       `scripts/capture-screens.mjs` lines 12/255–256.)
-- [ ] **README automation table overstates `opencode.yml`'s blocked-run
+- [x] **README automation table overstates `opencode.yml`'s blocked-run
       behaviour**: the `opencode.yml` row says "Blocked? It opens a
       question issue @-mentioning you instead of guessing" as blanket
       behaviour, but only the `issue-task` job does that
@@ -2157,7 +2157,13 @@ Rules for the factory:
       pull_request_review_comment triggers) instead instructs the agent
       to "comment your numbered questions on the thread instead of
       guessing" and never creates an issue. Fix: distinguish the two
-      jobs in the cell.
+      jobs in the cell. (Done 2026-12-08: the cell now reads "Blocked?
+      The issue run (`issue-task`) opens a question issue @-mentioning
+      you; a comment run (`comment-task`) comments its numbered
+      questions on the thread instead — neither guesses." Doc-only —
+      verified by re-reading the cell against `opencode.yml`
+      issue-task's `gh issue create` step and comment-task's
+      "comment your numbered questions on the thread" instruction.)
 - [ ] **README project-structure tree omits shipped top-level files**:
       the tree reads as a complete root listing (`├── …└── src/`) but
       leaves out `AGENTS.md` (linked from the README body),
