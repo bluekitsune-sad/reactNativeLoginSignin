@@ -97,7 +97,9 @@ navigation, dining and loyalty platform (pilot: LuckyOne Mall, Karachi).
 
 ### Prerequisites
 
-- Node.js 18+ and npm
+- Node.js 18+ and npm (`npm run capture:screens` needs Node.js 22+ —
+  it drives Chrome over the DevTools protocol with Node's built-in
+  `WebSocket`)
 - The Expo Go app on your phone, or an Android/iOS emulator
 - A reachable backend API (see [Backend configuration](#backend-configuration))
 
@@ -204,7 +206,7 @@ The expected sign‑in payload shape:
 | `npm run typecheck` | Run `tsc --noEmit` over the incremental TypeScript setup. |
 | `npm run lint` | Run ESLint (with Prettier rules via `eslint-config-universe`). |
 | `npm test` | Run the Jest test suite (`jest-expo` preset). |
-| `npm run capture:screens` | Build the web export and screenshot all MallMate screens into `output/screens/` (needs a local Chrome/Chromium; see `scripts/capture-screens.mjs`). |
+| `npm run capture:screens` | Build the web export and screenshot all MallMate screens into `output/screens/` (needs Node.js 22+ and a local Chrome/Chromium; see `scripts/capture-screens.mjs`). |
 
 `npm run lint` is a clean baseline (0 errors, 0 warnings) — keep it that way.
 

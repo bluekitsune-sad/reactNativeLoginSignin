@@ -2131,7 +2131,7 @@ Rules for the factory:
 
 ### Quality debt (found in the 2026-12-07 analysis)
 
-- [ ] **README prerequisites understate the capture pipeline's Node
+- [x] **README prerequisites understate the capture pipeline's Node
       requirement**: "Getting started → Prerequisites" says "Node.js 18+
       and npm", and the `npm run capture:screens` table row mentions only
       "needs a local Chrome/Chromium" — but `scripts/capture-screens.mjs`
@@ -2141,7 +2141,13 @@ Rules for the factory:
       `WebSocket` is undefined, as on Node 18/20). No `engines` field or
       `.nvmrc` corrects the README. Fix: state Node 22+ as the
       prerequisite (or call out the capture script's requirement
-      separately in the table row).
+      separately in the table row). (Done 2026-12-08: both spots fixed —
+      the Prerequisites bullet keeps "Node.js 18+ and npm" for the app
+      itself and adds a parenthetical that `npm run capture:screens`
+      needs Node.js 22+ (DevTools `WebSocket`), and the scripts table
+      row now says "needs Node.js 22+ and a local Chrome/Chromium".
+      Doc-only — verified by re-reading both edited lines against
+      `scripts/capture-screens.mjs` lines 12/255–256.)
 - [ ] **README automation table overstates `opencode.yml`'s blocked-run
       behaviour**: the `opencode.yml` row says "Blocked? It opens a
       question issue @-mentioning you instead of guessing" as blanket
