@@ -805,7 +805,10 @@ Rules for the factory:
       lands the file (web UI or a privileged token), finish this item:
       add the README automation row + mark [x]. Re-probed 2026-11-16:
       a fresh branch with `ci.yml` written still cannot push — identical
-      `workflows`-permission refusal; comment added to issue #11.)
+      `workflows`-permission refusal; comment added to issue #11.
+      Re-probed 2026-12-10: a fresh branch with the same `ci.yml`
+      committed still hits the identical `workflows`-permission
+      refusal on push — still blocked.)
 - [x] **Module-private helpers exported unnecessarily**: `isCampaignActive`
       and `isOfferActive` (only used inside `src/mock/homeContent.js`, not
       re-exported by the mock barrel), and `MOCK_MERCHANTS` /
@@ -2179,6 +2182,36 @@ Rules for the factory:
       `LICENSE` before `TODO.md` — each with a one-line comment.
       Verified against a root `ls -A`: every added path exists.
       Doc-only — verified by re-reading the tree.)
+
+### Quality debt (found in the 2026-12-10 analysis)
+
+- [ ] **`ToggleButton` ignores controlled `value` changes — the knob
+      desyncs from the switch state**: the knob's `Animated.Value` is
+      seeded once from `value` at mount
+      (`src/components/ToggleButton.js:35`) and only animated inside
+      `toggleHandle` on press — no effect re-syncs it when the
+      controlled `value` prop changes after mount. Real flow:
+      `SigninScreen` fetches the remembered username async and flips
+      `rememberMe` to `true` after mount, so a returning user sees
+      `accessibilityState.checked=true` and the green "on" track while
+      the knob stays at the off position (the existing SigninScreen test
+      only asserts the a11y state; ToggleButton has no suite of its
+      own). Fix: add a `useEffect` animating the knob to
+      `value ? 32 * size : 0` when `value`/`size` change, plus a
+      ToggleButton suite covering the controlled flip.
+- [ ] **README project-structure tree still omits `.gitignore`**: the
+      2026-12-08 pass added the seven shipped-but-omitted top-level
+      files but missed `.gitignore` — a tracked dotfile (it carries the
+      owner's security fix noted later in the README) sitting right
+      next to the listed `.eslintrc.js`/`.prettierrc` in a tree that
+      reads as a complete root listing. Add it to the tree.
+- [ ] **AGENTS.md barrel rule overstates scope**: "Every source folder
+      under `src/` has an aggregator" is false — the 14 first-level
+      `src/screens/<area>/` folders have no barrel (only the parent
+      `src/screens/index.js`), while the rule's parenthetical list omits
+      `src/components/mallmate/`, which does have one. Reword to scope
+      the rule to first-level folders (and name `mallmate/`) so agents
+      don't add barrels to 14 screen subfolders.
 
 ### Blocked — do NOT implement until the owner decides
 
