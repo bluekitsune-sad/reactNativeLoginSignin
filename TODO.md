@@ -2185,7 +2185,7 @@ Rules for the factory:
 
 ### Quality debt (found in the 2026-12-10 analysis)
 
-- [ ] **`ToggleButton` ignores controlled `value` changes — the knob
+- [x] **`ToggleButton` ignores controlled `value` changes — the knob
       desyncs from the switch state**: the knob's `Animated.Value` is
       seeded once from `value` at mount
       (`src/components/ToggleButton.js:35`) and only animated inside
@@ -2198,7 +2198,19 @@ Rules for the factory:
       only asserts the a11y state; ToggleButton has no suite of its
       own). Fix: add a `useEffect` animating the knob to
       `value ? 32 * size : 0` when `value`/`size` change, plus a
-      ToggleButton suite covering the controlled flip.
+      ToggleButton suite covering the controlled flip. (Done 2026-12-12:
+      the knob's `Animated.Value` is now driven purely by a `useEffect`
+      keyed on `isActive`/`size` (first run skipped — the value is
+      seeded at mount), so controlled flips after mount and `size`
+      changes re-sync the knob; `toggleHandle` only flips internal
+      state (uncontrolled) / reports `onValueChange` (controlled) and no
+      longer animates directly. New `ToggleButton.test.js` suite (6
+      tests): mount seeds without animating, controlled false→true→false
+      re-syncs to 16/0, a11y checked tracks the value, uncontrolled
+      press animates, controlled press leaves the knob to the parent,
+      size change re-animates to 32. Verified: `npm run lint` (0/0),
+      `npm run typecheck` (clean), `npm test -- --ci` — 451/451 across
+      74 suites.)
 - [ ] **README project-structure tree still omits `.gitignore`**: the
       2026-12-08 pass added the seven shipped-but-omitted top-level
       files but missed `.gitignore` — a tracked dotfile (it carries the
