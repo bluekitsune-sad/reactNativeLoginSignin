@@ -2211,12 +2211,16 @@ Rules for the factory:
       size change re-animates to 32. Verified: `npm run lint` (0/0),
       `npm run typecheck` (clean), `npm test -- --ci` — 451/451 across
       74 suites.)
-- [ ] **README project-structure tree still omits `.gitignore`**: the
+- [x] **README project-structure tree still omits `.gitignore`**: the
       2026-12-08 pass added the seven shipped-but-omitted top-level
       files but missed `.gitignore` — a tracked dotfile (it carries the
       owner's security fix noted later in the README) sitting right
       next to the listed `.eslintrc.js`/`.prettierrc` in a tree that
-      reads as a complete root listing. Add it to the tree.
+      reads as a complete root listing. Add it to the tree. (Done
+      2026-12-12: `.gitignore` added right after `.prettierrc` with a
+      one-line comment covering its three jobs — node_modules, build
+      output, .env secrets. Verified against `git ls-files` (tracked)
+      and a root `ls -A`. Doc-only — verified by re-reading the tree.)
 - [ ] **AGENTS.md barrel rule overstates scope**: "Every source folder
       under `src/` has an aggregator" is false — the 14 first-level
       `src/screens/<area>/` folders have no barrel (only the parent
