@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useRef, useState } from "react";
 import { TouchableOpacity, Animated, Easing } from "react-native";
 
 import { Colors } from "../constants";
@@ -33,16 +33,28 @@ const ToggleButton = ({ size, value, onValueChange, accessibilityLabel }) => {
   const [internalActive, setInternalActive] = useState(false);
   const isActive = value ?? internalActive;
   const [animatedValue] = useState(new Animated.Value(value ? 32 * size : 0));
+  const isMounted = useRef(false);
 
-  const toggleHandle = () => {
-    const next = !isActive;
+  // The knob's position is driven purely by `isActive` so an external flip
+  // of the controlled `value` (e.g. SigninScreen checking "Remember me"
+  // once the stored username resolves) re-syncs it — not just presses.
+  // The first effect run only records mount: the value is already seeded.
+  useEffect(() => {
+    if (!isMounted.current) {
+      isMounted.current = true;
+      return;
+    }
     Animated.timing(animatedValue, {
-      toValue: next ? 32 * size : 0,
+      toValue: isActive ? 32 * size : 0,
       duration: 250,
       easing: Easing.bounce,
       delay: 0,
       useNativeDriver: true,
     }).start();
+  }, [isActive, size, animatedValue]);
+
+  const toggleHandle = () => {
+    const next = !isActive;
     if (value === undefined) {
       setInternalActive(next);
     }
