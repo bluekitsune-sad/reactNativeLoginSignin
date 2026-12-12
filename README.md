@@ -167,6 +167,7 @@ The expected sign‑in payload shape:
 ├── webpack.config.js          # Expo web build config (node crypto shim)
 ├── .eslintrc.js               # ESLint config (eslint-config-universe)
 ├── .prettierrc                # Prettier options (printWidth 100)
+├── .gitignore                 # Ignores node_modules, build output, .env secrets
 ├── assets/                    # Expo icons / splash images
 ├── scripts/                   # Local tooling (screen-capture pipeline)
 ├── MallMate_Project_Blueprint/ # PRD, API spec, ERD, screen inventory, design system
