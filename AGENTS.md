@@ -71,13 +71,16 @@ covered code.
 
 ## Architecture rules
 
-- **Barrel files.** Every source folder under `src/` has an aggregator —
-  `index.js` (`src/components/`, `src/constants/`, `src/i18n/`, `src/mock/`,
-  `src/navigators/`, `src/screens/`, `src/services/`, `src/utils/`) or
-  `index.ts` for `src/types/`. Test (`src/**/__tests__/`) and asset
-  (`assets/`) folders have no barrel. When you add a module,
-  export it from the barrel too, and import via the folder (`../components`,
-  `../services`), not deep relative paths.
+- **Barrel files.** Every first-level source folder under `src/` has an
+  aggregator — `index.js` (`src/components/`, `src/constants/`,
+  `src/i18n/`, `src/mock/`, `src/navigators/`, `src/screens/`,
+  `src/services/`, `src/utils/`) or `index.ts` for `src/types/` — as does
+  `src/components/mallmate/`. The 14 area subfolders under
+  `src/screens/<area>/` deliberately do **not** get their own barrel (the
+  parent `src/screens/index.js` is the single screen aggregator). Test
+  (`src/**/__tests__/`) and asset (`assets/`) folders have no barrel. When
+  you add a module, export it from the barrel too, and import via the
+  folder (`../components`, `../services`), not deep relative paths.
 - **Screens live in `src/screens/`,** registered either as stack routes in
   `src/navigators/index.js` or as the five bottom‑tab screens (Home,
   Explore, Map, Rewards, Profile) in `src/navigators/MainTabNavigator.js`.

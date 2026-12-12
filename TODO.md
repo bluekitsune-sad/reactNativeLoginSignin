@@ -2221,13 +2221,21 @@ Rules for the factory:
       one-line comment covering its three jobs — node_modules, build
       output, .env secrets. Verified against `git ls-files` (tracked)
       and a root `ls -A`. Doc-only — verified by re-reading the tree.)
-- [ ] **AGENTS.md barrel rule overstates scope**: "Every source folder
+- [x] **AGENTS.md barrel rule overstates scope**: "Every source folder
       under `src/` has an aggregator" is false — the 14 first-level
       `src/screens/<area>/` folders have no barrel (only the parent
       `src/screens/index.js`), while the rule's parenthetical list omits
       `src/components/mallmate/`, which does have one. Reword to scope
       the rule to first-level folders (and name `mallmate/`) so agents
-      don't add barrels to 14 screen subfolders.
+      don't add barrels to 14 screen subfolders. (Done 2026-12-12: the
+      bullet now scopes the rule to "every first-level source folder
+      under `src/`", names `src/components/mallmate/` as a
+      second-level barrel, and states the 14 `src/screens/<area>/`
+      subfolders deliberately have no barrel — parent
+      `src/screens/index.js` is the single screen aggregator. Verified
+      against a per-folder `ls`: first-level barrels exactly as listed,
+      zero `index.js` in any area subfolder, `mallmate/index.js`
+      present. Doc-only — verified by re-read.)
 
 ### Blocked — do NOT implement until the owner decides
 
