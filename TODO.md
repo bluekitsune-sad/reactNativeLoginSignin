@@ -808,7 +808,9 @@ Rules for the factory:
       `workflows`-permission refusal; comment added to issue #11.
       Re-probed 2026-12-10: a fresh branch with the same `ci.yml`
       committed still hits the identical `workflows`-permission
-      refusal on push — still blocked.)
+      refusal on push — still blocked. Re-probed 2026-12-13: same
+      ready-to-apply `ci.yml` committed on a fresh branch off `work`
+      and pushed — identical refusal; still blocked.)
 - [x] **Module-private helpers exported unnecessarily**: `isCampaignActive`
       and `isOfferActive` (only used inside `src/mock/homeContent.js`, not
       re-exported by the mock barrel), and `MOCK_MERCHANTS` /
