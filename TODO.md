@@ -1316,7 +1316,12 @@ Rules for the factory:
       40 moderate, 22 high, 3 critical), full tree 97 — the set keeps
       drifting as advisories publish; re-verified `npm audit fix` (NO
       `--force`, dry-run) still resolves 0 advisories (67→67 prod,
-      97→97 full), so the owner decision is unchanged.)
+      97→97 full), so the owner decision is unchanged.) (Data refresh
+      2026-12-15: production tree 77 (2 low, 50 moderate, 22 high,
+      3 critical), full tree 107 — still drifting; a fresh
+      `npm audit fix` (NO `--force`, dry-run) again resolves 0
+      advisories (77→77 prod, 107→107 full), so the owner decision is
+      unchanged.)
 - [x] **Remaining 7 mallmate kit components still have no direct test
       coverage**: the 2026-11-11 kit-test item covered 5 of 12 (Button,
       TextInput, FilterSheet, StatusChip, CapabilityCard) and closed with
